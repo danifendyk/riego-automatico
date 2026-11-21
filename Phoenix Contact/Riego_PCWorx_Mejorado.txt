@@ -1,0 +1,164 @@
+(* =============================================================================
+   PROYECTO: Riego automático por humedad del suelo
+   ARCHIVO: Riego_PCWorx_Mejorado.txt
+   PLATAFORMA: Phoenix Contact AXC 1050 (Axioline F / PC Worx)
+   MÓDULOS: AXL F AI2 AO2 1H (formato IB IL) + AXL F DI16/1 + AXL F DO16/1
+   =============================================================================
+   VERSIÓN: 2.1 (Preparación AXC 1050)
+   MEJORAS INCORPORADAS:
+   1. Supervisión de discrepancia de contactor KM1 mediante TON.
+   2. Inhibición por valores fuera de escala nominal en formato IB IL.
+   3. Parametrización de histéresis como variable (Cfg_Histeresis).
+   4. Alarma con enclavamiento (Latch) y rearme voluntario.
+   5. Temporizador de supervisión del tiempo máximo de riego automático.
+   6. Documentación de compatibilidad con datos de proceso Axioline.
+   ============================================================================= *)
+
+PROGRAM Riego_V2
+VAR_EXTERNAL
+    AI_HumedadRaw : INT;          (* Proceso Axioline IN1_I, módulo A1, bornes 20/30 *)
+    AI_ConsignaRaw : INT;         (* Proceso Axioline IN2_U, módulo A1, bornes 01/11 *)
+    DI_ModoAuto : BOOL;           (* Proceso Axioline IN00, módulo A2, borne 00 *)
+    DI_ModoManual : BOOL;         (* Proceso Axioline IN01, módulo A2, borne 01 *)
+    DI_NivelOK : BOOL;            (* Proceso Axioline IN02, módulo A2, borne 02 *)
+    DI_ProteccionesOK : BOOL;     (* Proceso Axioline IN03, módulo A2, borne 03 *)
+    DI_KM1Activo : BOOL;          (* Proceso Axioline IN04, módulo A2, borne 10 *)
+    Cmd_ResetAlarma : BOOL;       (* Orden interna momentánea. Sin dirección física. *)
+
+    DO_MarchaAuto : BOOL;         (* Proceso Axioline OUT0, módulo A3, borne 00 -> KA1 *)
+    DO_PilotoMarcha : BOOL;       (* Proceso Axioline OUT1, módulo A3, borne 01 -> H1 Verde *)
+    DO_PilotoParada : BOOL;       (* Proceso Axioline OUT2, módulo A3, borne 02 -> H2 Blanco *)
+    DO_Alarma : BOOL;             (* Proceso Axioline OUT3, módulo A3, borne 03 -> H3 Rojo *)
+END_VAR
+
+VAR
+    (* Parámetros de ajuste de proceso *)
+    Cfg_Histeresis : REAL := 10.0;
+    Cfg_T_Discrepancia : TIME := T#2s;
+    Cfg_T_MaxRiego : TIME := T#45m;
+
+    (* Variables de ingeniería *)
+    Humedad : REAL;
+    Consigna : REAL;
+    UmbralArranque : REAL;
+
+    (* Banderas de control *)
+    AnalogicasOK : BOOL;
+    ResetAlarmaPrevio : BOOL := FALSE;
+    FalloRoturaHilo : BOOL;
+    FalloSubrango : BOOL;
+    HumedadBajoNominal : BOOL;
+    HisteresisAplicada : REAL;
+    ConflictoModo : BOOL;
+    NivelEstableOK : BOOL;
+    PideInicio : BOOL;
+    PideFin : BOOL;
+    PermisoAuto : BOOL;
+    MarchaAuto : BOOL := FALSE;
+    
+    (* Gestión de discrepancia y seguridad *)
+    FalloDiscrepancia : BOOL;
+    FalloTiempoMaximo : BOOL;
+    AlarmaInstantanea : BOOL;
+    AlarmaMemorizada : BOOL := FALSE;
+
+    (* Instancias de bloques funcionales IEC 61131-3 *)
+    T_Nivel : TON;
+    T_Discrepancia : TON;
+    T_MaxRiego : TON;
+END_VAR
+
+(* -----------------------------------------------------------------------------
+   1. AIn, Tratamiento y Escalado en formato IB IL (0..30000 nominal)
+   ----------------------------------------------------------------------------- *)
+(* 0..30000 representa el rango nominal IB IL. Una lectura invalidada
+   por el modulo debe quedar fuera de esta banda. Verificar con el modulo real. *)
+
+(* Codigos IB IL interpretados como INT con signo. Desglose para diagnostico. *)
+FalloRoturaHilo := AI_HumedadRaw = -32766;   (* 16#8002 *)
+FalloSubrango := AI_HumedadRaw = -32640;     (* 16#8080 *)
+HumedadBajoNominal := (AI_HumedadRaw < 0) AND (AI_HumedadRaw > -32513);
+HisteresisAplicada := LIMIT(0.1, Cfg_Histeresis, 35.0);
+AnalogicasOK := (AI_HumedadRaw >= 0) AND (AI_HumedadRaw <= 30000)
+    AND (AI_ConsignaRaw >= 0) AND (AI_ConsignaRaw <= 30000);
+
+IF AnalogicasOK THEN
+    Humedad := INT_TO_REAL(AI_HumedadRaw) * 100.0 / 30000.0;
+    Consigna := 35.0 + INT_TO_REAL(AI_ConsignaRaw) * 40.0 / 30000.0;
+    UmbralArranque := Consigna - HisteresisAplicada;
+ELSE
+    Humedad := 0.0;
+    Consigna := 0.0;
+    UmbralArranque := 0.0;
+END_IF;
+
+(* -----------------------------------------------------------------------------
+   2. Filtrado de entradas y confirmación de nivel
+   ----------------------------------------------------------------------------- *)
+T_Nivel(IN := DI_NivelOK, PT := T#1500ms);
+NivelEstableOK := DI_NivelOK AND T_Nivel.Q;
+ConflictoModo := DI_ModoAuto AND DI_ModoManual;
+
+(* -----------------------------------------------------------------------------
+   3. Supervisión de discrepancia KM1 y tiempo máximo de riego
+   ----------------------------------------------------------------------------- *)
+(* Discrepancia: orden activa sin confirmación o contactor pegado *)
+T_Discrepancia(
+    IN := (MarchaAuto AND NOT DI_KM1Activo) OR (DI_ModoAuto AND NOT MarchaAuto AND DI_KM1Activo),
+    PT := Cfg_T_Discrepancia
+);
+FalloDiscrepancia := T_Discrepancia.Q;
+
+(* Limita el tiempo de orden continua. DI5 se supervisa por separado. *)
+T_MaxRiego(IN := MarchaAuto, PT := Cfg_T_MaxRiego);
+FalloTiempoMaximo := T_MaxRiego.Q;
+
+(* -----------------------------------------------------------------------------
+   4. Control On/Off con histéresis y cadena de permisos
+   ----------------------------------------------------------------------------- *)
+PideInicio := AnalogicasOK AND (Humedad <= UmbralArranque);
+PideFin := AnalogicasOK AND (Humedad >= Consigna);
+
+PermisoAuto := DI_ModoAuto 
+    AND NOT DI_ModoManual 
+    AND NivelEstableOK 
+    AND DI_ProteccionesOK 
+    AND AnalogicasOK 
+    AND NOT FalloDiscrepancia
+    AND NOT FalloTiempoMaximo
+    AND NOT AlarmaMemorizada;
+
+IF NOT PermisoAuto OR PideFin THEN
+    MarchaAuto := FALSE;
+ELSIF PideInicio THEN
+    MarchaAuto := TRUE;
+END_IF;
+
+(* -----------------------------------------------------------------------------
+   5. Lógica de Alarmas y Memorización (Latch)
+   ----------------------------------------------------------------------------- *)
+AlarmaInstantanea := NOT DI_NivelOK 
+    OR NOT DI_ProteccionesOK 
+    OR ConflictoModo 
+    OR (DI_ModoAuto AND NOT AnalogicasOK)
+    OR FalloDiscrepancia
+    OR FalloTiempoMaximo;
+
+IF AlarmaInstantanea THEN
+    AlarmaMemorizada := TRUE;
+ELSIF Cmd_ResetAlarma AND NOT ResetAlarmaPrevio
+    AND NOT DI_ModoAuto AND NOT DI_ModoManual
+    AND NOT DI_KM1Activo AND AnalogicasOK THEN
+    AlarmaMemorizada := FALSE;
+END_IF;
+ResetAlarmaPrevio := Cmd_ResetAlarma;
+
+(* -----------------------------------------------------------------------------
+   6. Asignación a salidas físicas Axioline
+   ----------------------------------------------------------------------------- *)
+DO_MarchaAuto := MarchaAuto;
+DO_PilotoMarcha := DI_KM1Activo;
+DO_PilotoParada := NOT DI_KM1Activo AND NOT AlarmaMemorizada;
+DO_Alarma := AlarmaMemorizada;
+
+END_PROGRAM

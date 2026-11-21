@@ -1,0 +1,232 @@
+(*
+T: PROGRAM Riego_V2
+FW: NO
+CI#: 35
+QSL: 37
+QVE: 37
+QVPC: 37
+QPar: 0
+QFBI: 3
+*)
+@V 1 6 0
+AI_HumedadRaw	1	VAR_EXTERNAL	@TYP:3
+@RV 1		     
+
+;
+
+@V 1 7 0
+AI_ConsignaRaw	2	VAR_EXTERNAL	@TYP:3
+@RV 2		     
+
+;
+
+@V 1 8 0
+DI_ModoAuto	3	VAR_EXTERNAL	@TYP:1
+@RV 3		     
+
+;
+
+@V 1 9 0
+DI_ModoManual	4	VAR_EXTERNAL	@TYP:1
+@RV 4		     
+
+;
+
+@V 1 10 0
+DI_NivelOK	5	VAR_EXTERNAL	@TYP:1
+@RV 5		     
+
+;
+
+@V 1 11 0
+DI_ProteccionesOK	6	VAR_EXTERNAL	@TYP:1
+@RV 6		     
+
+;
+
+@V 1 12 0
+DI_KM1Activo	7	VAR_EXTERNAL	@TYP:1
+@RV 7		     
+
+;
+
+@V 1 13 0
+Cmd_ResetAlarma	8	VAR_EXTERNAL	@TYP:1
+@RV 8		     
+
+;
+
+@V 1 14 0
+DO_MarchaAuto	9	VAR_EXTERNAL	@TYP:1
+@RV 9		     
+
+;
+
+@V 1 15 0
+DO_PilotoMarcha	10	VAR_EXTERNAL	@TYP:1
+@RV 10		     
+
+;
+
+@V 1 16 0
+DO_PilotoParada	11	VAR_EXTERNAL	@TYP:1
+@RV 11		     
+
+;
+
+@V 1 17 0
+DO_Alarma	12	VAR_EXTERNAL	@TYP:1
+@RV 12		     
+
+;
+
+@V 1 22 0
+Cfg_Histeresis	13	VAR	@TYP:10
+		     
+@TYP:10# 1.00000000E+001
+;
+
+@V 1 23 0
+Cfg_T_Discrepancia	14	VAR	@TYP:12
+		     
+@TYP:12# 2S0
+;
+
+@V 1 24 0
+Cfg_T_MaxRiego	15	VAR	@TYP:12
+		     
+@TYP:12# 2700S0
+;
+
+@V 1 25 0
+Humedad	16	VAR	@TYP:10
+		     
+
+;
+
+@V 1 26 0
+Consigna	17	VAR	@TYP:10
+		     
+
+;
+
+@V 1 27 0
+UmbralArranque	18	VAR	@TYP:10
+		     
+
+;
+
+@V 1 28 0
+AnalogicasOK	19	VAR	@TYP:1
+		     
+
+;
+
+@V 1 29 0
+ResetAlarmaPrevio	20	VAR	@TYP:1
+		     
+@TYP:1# 0
+;
+
+@V 1 30 0
+FalloRoturaHilo	21	VAR	@TYP:1
+		     
+
+;
+
+@V 1 31 0
+FalloSubrango	22	VAR	@TYP:1
+		     
+
+;
+
+@V 1 32 0
+HumedadBajoNominal	23	VAR	@TYP:1
+		     
+
+;
+
+@V 1 33 0
+HisteresisAplicada	24	VAR	@TYP:10
+		     
+
+;
+
+@V 1 34 0
+ConflictoModo	25	VAR	@TYP:1
+		     
+
+;
+
+@V 1 35 0
+NivelEstableOK	26	VAR	@TYP:1
+		     
+
+;
+
+@V 1 36 0
+PideInicio	27	VAR	@TYP:1
+		     
+
+;
+
+@V 1 37 0
+PideFin	28	VAR	@TYP:1
+		     
+
+;
+
+@V 1 38 0
+PermisoAuto	29	VAR	@TYP:1
+		     
+
+;
+
+@V 1 39 0
+MarchaAuto	30	VAR	@TYP:1
+		     
+@TYP:1# 0
+;
+
+@V 1 40 0
+FalloDiscrepancia	31	VAR	@TYP:1
+		     
+
+;
+
+@V 1 41 0
+FalloTiempoMaximo	32	VAR	@TYP:1
+		     
+
+;
+
+@V 1 42 0
+AlarmaInstantanea	33	VAR	@TYP:1
+		     
+
+;
+
+@V 1 43 0
+AlarmaMemorizada	34	VAR	@TYP:1
+		     
+@TYP:1# 0
+;
+
+@V 1 44 0
+T_Nivel	35	VAR	@FB:36
+		     
+
+;
+
+@V 1 45 0
+T_Discrepancia	36	VAR	@FB:36
+		     
+
+;
+
+@V 1 46 0
+T_MaxRiego	37	VAR	@FB:36
+		     
+
+;
+

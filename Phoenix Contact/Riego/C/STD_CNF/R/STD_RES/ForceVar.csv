@@ -1,0 +1,11 @@
+DO_Alarma,1,@GV,0,1,81,4,0
+DO_PilotoParada,1,@GV,0,1,81,3,0
+DO_PilotoMarcha,1,@GV,0,1,81,2,0
+DO_MarchaAuto,1,@GV,0,1,81,1,0
+DI_KM1Activo,1,@GV,0,1,73,5,0
+DI_ProteccionesOK,1,@GV,0,1,73,4,0
+DI_NivelOK,1,@GV,0,1,73,3,0
+DI_ModoManual,1,@GV,0,1,73,2,0
+DI_ModoAuto,1,@GV,0,1,73,1,0
+AI_ConsignaRaw,3,@GV,7,2,73,0,0
+AI_HumedadRaw,3,@GV,5,2,73,0,0

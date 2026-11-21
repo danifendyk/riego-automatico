@@ -1,0 +1,82 @@
+(*
+T: RESOURCE STD_RES
+FW: NO
+CI#: 0
+QSL: 12
+QVE: 12
+QVPC: 12
+QPar: 0
+QFBI: 0
+*)
+@V 2 6 0
+AI_HumedadRaw	1	VAR_GLOBAL	@TYP:3
+%IW 0		     
+
+;
+
+@V 2 7 0
+AI_ConsignaRaw	2	VAR_GLOBAL	@TYP:3
+%IW 2		     
+
+;
+
+@V 2 8 0
+DI_ModoAuto	3	VAR_GLOBAL	@TYP:1
+%IX 4.0		     
+
+;
+
+@V 2 9 0
+DI_ModoManual	4	VAR_GLOBAL	@TYP:1
+%IX 4.1		     
+
+;
+
+@V 2 10 0
+DI_NivelOK	5	VAR_GLOBAL	@TYP:1
+%IX 4.2		     
+
+;
+
+@V 2 11 0
+DI_ProteccionesOK	6	VAR_GLOBAL	@TYP:1
+%IX 4.3		     
+
+;
+
+@V 2 12 0
+DI_KM1Activo	7	VAR_GLOBAL	@TYP:1
+%IX 4.4		     
+
+;
+
+@V 2 13 0
+Cmd_ResetAlarma	8	VAR_GLOBAL	@TYP:1
+		     
+@TYP:1# 0
+;
+
+@V 2 14 0
+DO_MarchaAuto	9	VAR_GLOBAL	@TYP:1
+%QX 6.0		     
+
+;
+
+@V 2 15 0
+DO_PilotoMarcha	10	VAR_GLOBAL	@TYP:1
+%QX 6.1		     
+
+;
+
+@V 2 16 0
+DO_PilotoParada	11	VAR_GLOBAL	@TYP:1
+%QX 6.2		     
+
+;
+
+@V 2 17 0
+DO_Alarma	12	VAR_GLOBAL	@TYP:1
+%QX 6.3		     
+
+;
+

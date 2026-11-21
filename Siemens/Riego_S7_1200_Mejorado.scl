@@ -1,0 +1,134 @@
+FUNCTION_BLOCK "FB_Riego_V2"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 2.1
+   VAR_INPUT
+      AI_HumedadRaw : Int;
+      AI_ConsignaRaw : Int;
+      DI_ModoAuto : Bool;
+      DI_ModoManual : Bool;
+      DI_NivelOK : Bool;
+      DI_ProteccionesOK : Bool;
+      DI_KM1Activo : Bool;
+      Cmd_ResetAlarma : Bool;
+      Cfg_Histeresis : Real := 10.0;
+      Cfg_T_Discrepancia : Time := T#2s;
+      Cfg_T_MaxRiego : Time := T#45m;
+      Cfg_T_MinReposo : Time := T#60s;
+      Cfg_FiltroAlpha : Real := 0.2;
+   END_VAR
+   VAR_OUTPUT
+      DO_MarchaAuto : Bool;
+      DO_PilotoMarcha : Bool;
+      DO_PilotoParada : Bool;
+      DO_Alarma : Bool;
+      Humedad : Real;
+      HumedadFiltrada : Real;
+      Consigna : Real;
+      UmbralArranque : Real;
+      AnalogicasOK : Bool;
+      B2_Codigo7FFF : Bool;
+      B2_BajoRango : Bool;
+      NivelEstableOK : Bool;
+      BombaEnReposoOK : Bool;
+      FalloDiscrepanciaCierre : Bool;
+      KM1ActivoSinOrden : Bool;
+      FalloTiempoMaximo : Bool;
+      AlarmaActiva : Bool;
+      AlarmaMemorizada : Bool;
+   END_VAR
+   VAR
+      T_Nivel {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      T_DiscrepanciaCierre {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      T_DiscrepanciaApertura {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      T_MaxRiego {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      T_MinReposo {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      MarchaAutoMem : Bool := FALSE;
+      AlarmaLatchedMem : Bool := FALSE;
+      ResetAlarmaPrevio : Bool := FALSE;
+      FiltroInicializado : Bool := FALSE;
+      MotorFunciono : Bool := FALSE;
+   END_VAR
+   VAR_TEMP
+      Alpha : Real;
+      Histeresis : Real;
+      PideInicio : Bool;
+      PideFin : Bool;
+      PermisoAuto : Bool;
+      ConflictoModo : Bool;
+   END_VAR
+BEGIN
+   // SM 1231 en 4–20 mA. 32767 puede indicar rotura de hilo o desbordamiento.
+   // El diagnóstico del canal distingue la causa.
+   #B2_Codigo7FFF := #AI_HumedadRaw = 32767;
+   #B2_BajoRango := #AI_HumedadRaw < 0;
+   #AnalogicasOK := (#AI_HumedadRaw >= 0) AND (#AI_HumedadRaw <= 27648)
+      AND (#AI_ConsignaRaw >= 0) AND (#AI_ConsignaRaw <= 27648);
+
+   IF #AnalogicasOK THEN
+      #Humedad := INT_TO_REAL(#AI_HumedadRaw) * 100.0 / 27648.0;
+      #Consigna := 35.0 + INT_TO_REAL(#AI_ConsignaRaw) * 40.0 / 27648.0;
+      #Histeresis := LIMIT(MN := 0.1, IN := #Cfg_Histeresis, MX := 35.0);
+      #UmbralArranque := #Consigna - #Histeresis;
+      #Alpha := LIMIT(MN := 0.01, IN := #Cfg_FiltroAlpha, MX := 1.0);
+      IF #FiltroInicializado THEN
+         #HumedadFiltrada := #HumedadFiltrada + #Alpha * (#Humedad - #HumedadFiltrada);
+      ELSE
+         #HumedadFiltrada := #Humedad;
+         #FiltroInicializado := TRUE;
+      END_IF;
+   ELSE
+      #Humedad := 0.0;
+      #Consigna := 0.0;
+      #UmbralArranque := 0.0;
+      #HumedadFiltrada := 0.0;
+      #FiltroInicializado := FALSE;
+   END_IF;
+
+   #T_Nivel(IN := #DI_NivelOK, PT := T#1500ms);
+   #NivelEstableOK := #DI_NivelOK AND #T_Nivel.Q;
+   IF #DI_KM1Activo THEN
+      #MotorFunciono := TRUE;
+   END_IF;
+   #T_MinReposo(IN := #MotorFunciono AND NOT #DI_KM1Activo, PT := #Cfg_T_MinReposo);
+   #BombaEnReposoOK := NOT #DI_KM1Activo AND (NOT #MotorFunciono OR #T_MinReposo.Q);
+
+   // Supervisión de proceso. El contacto espejo del EDM pertenece a C-01.
+   #T_DiscrepanciaCierre(IN := #MarchaAutoMem AND NOT #DI_KM1Activo, PT := #Cfg_T_Discrepancia);
+   #T_DiscrepanciaApertura(IN := #DI_ModoAuto AND NOT #DI_ModoManual
+      AND NOT #MarchaAutoMem AND #DI_KM1Activo, PT := #Cfg_T_Discrepancia);
+   #T_MaxRiego(IN := #MarchaAutoMem, PT := #Cfg_T_MaxRiego);
+   #FalloDiscrepanciaCierre := #T_DiscrepanciaCierre.Q;
+   #KM1ActivoSinOrden := #T_DiscrepanciaApertura.Q;
+   #FalloTiempoMaximo := #T_MaxRiego.Q;
+
+   #ConflictoModo := #DI_ModoAuto AND #DI_ModoManual;
+   #AlarmaActiva := NOT #DI_NivelOK OR NOT #DI_ProteccionesOK OR #ConflictoModo
+      OR (#DI_ModoAuto AND NOT #AnalogicasOK) OR #FalloDiscrepanciaCierre
+      OR #KM1ActivoSinOrden OR #FalloTiempoMaximo;
+
+   IF #AlarmaActiva THEN
+      #AlarmaLatchedMem := TRUE;
+   ELSIF #Cmd_ResetAlarma AND NOT #ResetAlarmaPrevio
+      AND NOT #DI_ModoAuto AND NOT #DI_ModoManual
+      AND NOT #DI_KM1Activo AND #AnalogicasOK THEN
+      #AlarmaLatchedMem := FALSE;
+   END_IF;
+   #ResetAlarmaPrevio := #Cmd_ResetAlarma;
+
+   // Parada prioritaria. El reposo mínimo condiciona solamente un nuevo arranque.
+   #PideInicio := #AnalogicasOK AND (#HumedadFiltrada <= #UmbralArranque);
+   #PideFin := #AnalogicasOK AND (#HumedadFiltrada >= #Consigna);
+   #PermisoAuto := #DI_ModoAuto AND NOT #DI_ModoManual AND #NivelEstableOK
+      AND #DI_ProteccionesOK AND #AnalogicasOK AND NOT #AlarmaLatchedMem;
+   IF NOT #PermisoAuto OR #PideFin THEN
+      #MarchaAutoMem := FALSE;
+   ELSIF #PideInicio AND #BombaEnReposoOK THEN
+      #MarchaAutoMem := TRUE;
+   END_IF;
+
+   #AlarmaMemorizada := #AlarmaLatchedMem;
+   #DO_MarchaAuto := #MarchaAutoMem;
+   #DO_PilotoMarcha := #DI_KM1Activo;
+   #DO_PilotoParada := NOT #DI_KM1Activo AND NOT #AlarmaLatchedMem;
+   #DO_Alarma := #AlarmaLatchedMem;
+END_FUNCTION_BLOCK

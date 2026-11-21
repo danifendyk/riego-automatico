@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfIpAddressAssignment>
+  <IpAddressAssignment ProcType="AXC1050_30" IpAddress="127.0.0.1" />
+</ArrayOfIpAddressAssignment>

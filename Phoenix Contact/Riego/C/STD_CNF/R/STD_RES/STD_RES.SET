@@ -1,0 +1,3 @@
+RESOURCE
+	COMPORT: DLL .\plc\socomm.dll -ip127.0.0.1 -p41100 -TO10000
+END_RESOURCE

@@ -1,0 +1,4 @@
+TASK default
+(TYPE := DEFAULT,
+WATCHDOG := 500
+);

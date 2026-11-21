@@ -1,0 +1,403 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6.xsd" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="Phoenix Contact" companyURL="https://www.phoenixcontact-software.com" productName="PC WORX" productVersion="6.30" creationDateTime="2026-11-18T12:00:00" contentDescription="Riego automatico por humedad del suelo"/>
+  <contentHeader name="Riego AXC 1050 V2" version="1782345033" modificationDateTime="2026-11-18T12:00:00">
+    <coordinateInfo>
+      <pageSize x="999" y="400"/>
+      <fbd>
+        <scaling x="2" y="2"/>
+      </fbd>
+      <ld>
+        <scaling x="2" y="2"/>
+      </ld>
+      <sfc>
+        <scaling x="2" y="2"/>
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="Riego_V2" pouType="program">
+        <interface>
+          <externalVars>
+            <variable name="AI_HumedadRaw">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="AI_ConsignaRaw">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="DI_ModoAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ModoManual">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_NivelOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ProteccionesOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_KM1Activo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="Cmd_ResetAlarma">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_MarchaAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoMarcha">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoParada">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_Alarma">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+          </externalVars>
+          <localVars>
+            <variable name="Cfg_Histeresis">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="10.0"/>
+              </initialValue>
+            </variable>
+            <variable name="Cfg_T_Discrepancia">
+              <type>
+                <TIME/>
+              </type>
+              <initialValue>
+                <simpleValue value="T#2s"/>
+              </initialValue>
+            </variable>
+            <variable name="Cfg_T_MaxRiego">
+              <type>
+                <TIME/>
+              </type>
+              <initialValue>
+                <simpleValue value="T#45m"/>
+              </initialValue>
+            </variable>
+            <variable name="Humedad">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="Consigna">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="UmbralArranque">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="AnalogicasOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="ResetAlarmaPrevio">
+              <type>
+                <BOOL/>
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE"/>
+              </initialValue>
+            </variable>
+            <variable name="FalloRoturaHilo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="FalloSubrango">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="HumedadBajoNominal">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="HisteresisAplicada">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="ConflictoModo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="NivelEstableOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="PideInicio">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="PideFin">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="PermisoAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="MarchaAuto">
+              <type>
+                <BOOL/>
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE"/>
+              </initialValue>
+            </variable>
+            <variable name="FalloDiscrepancia">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="FalloTiempoMaximo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="AlarmaInstantanea">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="AlarmaMemorizada">
+              <type>
+                <BOOL/>
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE"/>
+              </initialValue>
+            </variable>
+            <variable name="T_Nivel">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+            <variable name="T_Discrepancia">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+            <variable name="T_MaxRiego">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml:p>(* -----------------------------------------------------------------------------
+   1. AIn, Tratamiento y Escalado en formato IB IL (0..30000 nominal)
+   ----------------------------------------------------------------------------- *)
+(* 0..30000 representa el rango nominal IB IL. Una lectura invalidada
+   por el modulo debe quedar fuera de esta banda. Verificar con el modulo real. *)
+
+(* Codigos IB IL interpretados como INT con signo. Desglose para diagnostico. *)
+FalloRoturaHilo := AI_HumedadRaw = -32766;   (* 16#8002 *)
+FalloSubrango := AI_HumedadRaw = -32640;     (* 16#8080 *)
+HumedadBajoNominal := (AI_HumedadRaw &lt; 0) AND (AI_HumedadRaw &gt; -32513);
+HisteresisAplicada := LIMIT(0.1, Cfg_Histeresis, 35.0);
+AnalogicasOK := (AI_HumedadRaw &gt;= 0) AND (AI_HumedadRaw &lt;= 30000)
+    AND (AI_ConsignaRaw &gt;= 0) AND (AI_ConsignaRaw &lt;= 30000);
+
+IF AnalogicasOK THEN
+    Humedad := INT_TO_REAL(AI_HumedadRaw) * 100.0 / 30000.0;
+    Consigna := 35.0 + INT_TO_REAL(AI_ConsignaRaw) * 40.0 / 30000.0;
+    UmbralArranque := Consigna - HisteresisAplicada;
+ELSE
+    Humedad := 0.0;
+    Consigna := 0.0;
+    UmbralArranque := 0.0;
+END_IF;
+
+(* -----------------------------------------------------------------------------
+   2. Filtrado de entradas y confirmación de nivel
+   ----------------------------------------------------------------------------- *)
+T_Nivel(IN := DI_NivelOK, PT := T#1500ms);
+NivelEstableOK := DI_NivelOK AND T_Nivel.Q;
+ConflictoModo := DI_ModoAuto AND DI_ModoManual;
+
+(* -----------------------------------------------------------------------------
+   3. Supervisión de discrepancia KM1 y tiempo máximo de riego
+   ----------------------------------------------------------------------------- *)
+(* Discrepancia: orden activa sin confirmación o contactor pegado *)
+T_Discrepancia(
+    IN := (MarchaAuto AND NOT DI_KM1Activo) OR (DI_ModoAuto AND NOT MarchaAuto AND DI_KM1Activo),
+    PT := Cfg_T_Discrepancia
+);
+FalloDiscrepancia := T_Discrepancia.Q;
+
+(* Limita el tiempo de orden continua. DI5 se supervisa por separado. *)
+T_MaxRiego(IN := MarchaAuto, PT := Cfg_T_MaxRiego);
+FalloTiempoMaximo := T_MaxRiego.Q;
+
+(* -----------------------------------------------------------------------------
+   4. Control On/Off con histéresis y cadena de permisos
+   ----------------------------------------------------------------------------- *)
+PideInicio := AnalogicasOK AND (Humedad &lt;= UmbralArranque);
+PideFin := AnalogicasOK AND (Humedad &gt;= Consigna);
+
+PermisoAuto := DI_ModoAuto 
+    AND NOT DI_ModoManual 
+    AND NivelEstableOK 
+    AND DI_ProteccionesOK 
+    AND AnalogicasOK 
+    AND NOT FalloDiscrepancia
+    AND NOT FalloTiempoMaximo
+    AND NOT AlarmaMemorizada;
+
+IF NOT PermisoAuto OR PideFin THEN
+    MarchaAuto := FALSE;
+ELSIF PideInicio THEN
+    MarchaAuto := TRUE;
+END_IF;
+
+(* -----------------------------------------------------------------------------
+   5. Lógica de Alarmas y Memorización (Latch)
+   ----------------------------------------------------------------------------- *)
+AlarmaInstantanea := NOT DI_NivelOK 
+    OR NOT DI_ProteccionesOK 
+    OR ConflictoModo 
+    OR (DI_ModoAuto AND NOT AnalogicasOK)
+    OR FalloDiscrepancia
+    OR FalloTiempoMaximo;
+
+IF AlarmaInstantanea THEN
+    AlarmaMemorizada := TRUE;
+ELSIF Cmd_ResetAlarma AND NOT ResetAlarmaPrevio
+    AND NOT DI_ModoAuto AND NOT DI_ModoManual
+    AND NOT DI_KM1Activo AND AnalogicasOK THEN
+    AlarmaMemorizada := FALSE;
+END_IF;
+ResetAlarmaPrevio := Cmd_ResetAlarma;
+
+(* -----------------------------------------------------------------------------
+   6. Asignación a salidas físicas Axioline
+   ----------------------------------------------------------------------------- *)
+DO_MarchaAuto := MarchaAuto;
+DO_PilotoMarcha := DI_KM1Activo;
+DO_PilotoParada := NOT DI_KM1Activo AND NOT AlarmaMemorizada;
+DO_Alarma := AlarmaMemorizada;</xhtml:p>
+          </ST>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="STD_CNF">
+        <resource name="STD_RES">
+          <globalVars>
+            <variable name="AI_HumedadRaw">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="AI_ConsignaRaw">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="DI_ModoAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ModoManual">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_NivelOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ProteccionesOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_KM1Activo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="Cmd_ResetAlarma">
+              <type>
+                <BOOL/>
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE"/>
+              </initialValue>
+            </variable>
+            <variable name="DO_MarchaAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoMarcha">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoParada">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_Alarma">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+          </globalVars>
+          </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

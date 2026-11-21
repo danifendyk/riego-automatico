@@ -1,0 +1,246 @@
+
+
+#CMD#
+#0x1703# FIBO_SM_RESET_DRV_REQ
+#0x0000# Parameter Count
+
+
+#CMD#
+#0x0306# FIBO_SM_INITIATE_LOAD_REQ
+#0x0003# Parameter Count
+#0x0001# New_Config
+#0x0001# Frame_Reference
+#0x0003# Device_Count
+
+
+#CMD#
+#0x0307# FIBO_SM_LOAD_CFG_REQ
+#0x0012# Parameter Count
+#0x0007# Used_Attributes
+#0x0001# Start_Entry_No
+#0x0003# Entry_Count
+#0x0030# DEV_TYPE
+#0x0008# ..
+#0x0000# DEV_ID
+#0x00A9# ..
+#0x0004# DEV_LEN
+#0x0080# DEV_TYPE
+#0x0002# ..
+#0x0000# DEV_ID
+#0x00D6# ..
+#0x0002# DEV_LEN
+#0x0040# DEV_TYPE
+#0x0002# ..
+#0x0000# DEV_ID
+#0x00D7# ..
+#0x0002# DEV_LEN
+
+
+#CMD#
+#0x0308# FIBO_SM_TERMINATE_LOAD_REQ
+#0x0001# Parameter Count
+#0x0000# Default_Parameter
+
+
+#CMD#
+#0x0711# Activate_Configuration_Request
+#0x0001# Parameter Count
+#0x0001# Frame Reference
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0014# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0015# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0016# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0029# Index
+#0x0001# Subindex | Length
+#0x0100# Byte 0
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x000A# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0080# Index
+#0x000C# Subindex | Length
+#0x0006# Byte 0 | Byte 1
+#0x0000# Byte 2 | Byte 3
+#0x000F# Byte 4 | Byte 5
+#0x000F# Byte 6 | Byte 7
+#0x0000# Byte 8 | Byte 9
+#0x0000# Byte 10 | Byte 11
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0006# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x002F# Index
+#0x0004# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+#0x0000# Byte 2 | Byte 3
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0006# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0024# Index
+#0x0004# Subindex | Length
+#0x0002# Byte 0 | Byte 1
+#0x0002# Byte 2 | Byte 3
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0001# Slot-ID
+#0x0000# reserved | Subslot
+#0x0029# Index
+#0x0001# Subindex | Length
+#0x0000# Byte 0
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0002# Slot-ID
+#0x0000# reserved | Subslot
+#0x0014# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0002# Slot-ID
+#0x0000# reserved | Subslot
+#0x0015# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0002# Slot-ID
+#0x0000# reserved | Subslot
+#0x0016# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0002# Slot-ID
+#0x0000# reserved | Subslot
+#0xFF8F# Index
+#0x0001# Subindex | Length
+#0x0000# Byte 0
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0003# Slot-ID
+#0x0000# reserved | Subslot
+#0x0014# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0003# Slot-ID
+#0x0000# reserved | Subslot
+#0x0015# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0003# Slot-ID
+#0x0000# reserved | Subslot
+#0x0016# Index
+#0x0002# Subindex | Length
+#0x0000# Byte 0 | Byte 1
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0003# Slot-ID
+#0x0000# reserved | Subslot
+#0xFF8D# Index
+#0x0001# Subindex | Length
+#0x0000# Byte 0
+
+
+#CMD#
+#0x0042# FIBO_PDI_WRITE_OBJECT_REQ
+#0x0005# Parameter Count
+#0x0003# Slot-ID
+#0x0000# reserved | Subslot
+#0xFF8F# Index
+#0x0001# Subindex | Length
+#0x0000# Byte 0
+
+
+#CMD#
+#0x0714# FIBO_SM_ACTIVATE_SYNC_REQ
+#0x0009# Parameter Count
+#0x0000# Cycle Time High-Word
+#0x0000# Cycle Time Low-Word
+#0x0000# Change Time High-Word
+#0x0000# Change Time Low-Word
+#0x0000# InDelay High-Word
+#0x0000# InDelay Time Low-Word
+#0x0000# OutDelay Time High-Word
+#0x0000# OutDelay Time Low-Word
+#0x0000# Entry Count
+
+
+#CMD#
+#0x0701# FIBO_SM_ENABLE_DATA_OUTPUT_REQ
+#0x0001# Parameter Count
+#0x8000# CR
+ 

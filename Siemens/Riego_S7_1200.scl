@@ -1,0 +1,65 @@
+FUNCTION_BLOCK "FB_Riego"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR_INPUT
+      AI_HumedadRaw : Int;
+      AI_ConsignaRaw : Int;
+      DI_ModoAuto : Bool;
+      DI_ModoManual : Bool;
+      DI_NivelOK : Bool;
+      DI_ProteccionesOK : Bool;
+      DI_KM1Activo : Bool;
+   END_VAR
+   VAR_OUTPUT
+      DO_MarchaAuto : Bool;
+      DO_PilotoMarcha : Bool;
+      DO_PilotoParada : Bool;
+      DO_Alarma : Bool;
+      Humedad : Real;
+      Consigna : Real;
+      UmbralArranque : Real;
+      AnalogicasOK : Bool;
+      NivelEstableOK : Bool;
+   END_VAR
+   VAR
+      T_Nivel {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      MarchaAuto : Bool := FALSE;
+   END_VAR
+   VAR_TEMP
+      PideInicio : Bool;
+      PideFin : Bool;
+      PermisoAuto : Bool;
+      ConflictoModo : Bool;
+      Alarma : Bool;
+   END_VAR
+BEGIN
+   // Modulo de referencia SM 1231 AI 4 x 16 bit, 6ES7231-5ND32-0XB0.
+   // B2 en 4-20 mA. P1 en el tramo positivo de +/-10 V. Nominal 0-27648.
+   #AnalogicasOK := (#AI_HumedadRaw >= 0) AND (#AI_HumedadRaw <= 27648)
+      AND (#AI_ConsignaRaw >= 0) AND (#AI_ConsignaRaw <= 27648);
+   IF #AnalogicasOK THEN
+      #Humedad := INT_TO_REAL(#AI_HumedadRaw) * 100.0 / 27648.0;
+      #Consigna := 35.0 + INT_TO_REAL(#AI_ConsignaRaw) * 40.0 / 27648.0;
+      #UmbralArranque := #Consigna - 10.0;
+   ELSE
+      #Humedad := 0.0;
+      #Consigna := 0.0;
+      #UmbralArranque := 0.0;
+   END_IF;
+
+   #T_Nivel(IN := #DI_NivelOK, PT := T#1500ms);
+   #NivelEstableOK := #DI_NivelOK AND #T_Nivel.Q;
+   #ConflictoModo := #DI_ModoAuto AND #DI_ModoManual;
+   #PideInicio := #AnalogicasOK AND (#Humedad <= #UmbralArranque);
+   #PideFin := #AnalogicasOK AND (#Humedad >= #Consigna);
+   #PermisoAuto := #DI_ModoAuto AND NOT #DI_ModoManual AND #NivelEstableOK
+      AND #DI_ProteccionesOK AND #AnalogicasOK;
+
+   #MarchaAuto := #PermisoAuto AND NOT #PideFin AND (#PideInicio OR #MarchaAuto);
+   #Alarma := NOT #DI_NivelOK OR NOT #DI_ProteccionesOK OR #ConflictoModo
+      OR (#DI_ModoAuto AND NOT #AnalogicasOK);
+   #DO_MarchaAuto := #MarchaAuto;
+   #DO_PilotoMarcha := #DI_KM1Activo;
+   #DO_PilotoParada := NOT #DI_KM1Activo AND NOT #Alarma;
+   #DO_Alarma := #Alarma;
+END_FUNCTION_BLOCK

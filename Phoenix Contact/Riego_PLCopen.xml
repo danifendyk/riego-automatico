@@ -1,0 +1,1678 @@
+<project xmlns="http://www.plcopen.org/xml/tc6.xsd" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <fileHeader companyName="Phoenix Contact" companyURL="https://www.phoenixcontact-software.com" productName="PC WORX" productVersion="6.30" creationDateTime="2026-11-18T12:00:00" contentDescription="Riego automatico por humedad del suelo"/>
+  <contentHeader name="Riego" version="1782345033" modificationDateTime="2026-11-18T12:00:00">
+    <coordinateInfo>
+      <pageSize x="999" y="400"/>
+      <fbd>
+        <scaling x="2" y="2"/>
+      </fbd>
+      <ld>
+        <scaling x="2" y="2"/>
+      </ld>
+      <sfc>
+        <scaling x="2" y="2"/>
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="Main" pouType="program">
+        <interface>
+          <localVars retain="false">
+            <variable name="Humedad">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="Consigna">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="UmbralArranque">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="AnalogicasOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="ConflictoModo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="NivelEstableOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="PideInicio">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="PideFin">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="PermisoAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="MarchaAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="Alarma">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="T_Nivel">
+              <type>
+                <derived name="TON"/>
+              </type>
+            </variable>
+            <variable name="M_Riego">
+              <type>
+                <derived name="RS"/>
+              </type>
+            </variable>
+          </localVars>
+          <externalVars retain="false">
+            <variable name="AI_HumedadRaw">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="AI_ConsignaRaw">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="DI_ModoAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ModoManual">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_NivelOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ProteccionesOK">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_KM1Activo">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_MarchaAuto">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoMarcha">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoParada">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_Alarma">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+          </externalVars>
+        </interface>
+        <body>
+          <FBD>
+            <inVariable localId="1" width="15" height="2">
+              <position x="7" y="12"/>
+              <variable>AI_HumedadRaw</variable>
+            </inVariable>
+            <inVariable localId="2" width="8" height="2">
+              <position x="7" y="16"/>
+              <variable>0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="GE" localId="3">
+              <position x="44" y="9"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="44" y="12"/>
+                  <connection refLocalId="1">
+                    <position x="42" y="13"/>
+                    <position x="22" y="13"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="44" y="16"/>
+                  <connection refLocalId="2">
+                    <position x="42" y="17"/>
+                    <position x="15" y="17"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="GE" hidden="true">
+                  <position x="51" y="12"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="4" width="15" height="2">
+              <position x="7" y="25"/>
+              <variable>AI_HumedadRaw</variable>
+            </inVariable>
+            <inVariable localId="5" width="8" height="2">
+              <position x="7" y="29"/>
+              <variable>30000</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="LE" localId="6">
+              <position x="44" y="22"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="44" y="25"/>
+                  <connection refLocalId="4">
+                    <position x="42" y="26"/>
+                    <position x="22" y="26"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="44" y="29"/>
+                  <connection refLocalId="5">
+                    <position x="42" y="30"/>
+                    <position x="15" y="30"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="LE" hidden="true">
+                  <position x="51" y="25"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="AND" localId="7">
+              <position x="75" y="15"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="75" y="18"/>
+                  <connection refLocalId="3" formalParameter="GE">
+                    <position x="73" y="19"/>
+                    <position x="63" y="19"/>
+                    <position x="63" y="13"/>
+                    <position x="54" y="13"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="75" y="22"/>
+                  <connection refLocalId="6" formalParameter="LE">
+                    <position x="73" y="23"/>
+                    <position x="63" y="23"/>
+                    <position x="63" y="26"/>
+                    <position x="54" y="26"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="82" y="18"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="8" width="16" height="2">
+              <position x="7" y="40"/>
+              <variable>AI_ConsignaRaw</variable>
+            </inVariable>
+            <inVariable localId="9" width="8" height="2">
+              <position x="7" y="44"/>
+              <variable>0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="GE" localId="10">
+              <position x="44" y="37"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="44" y="40"/>
+                  <connection refLocalId="8">
+                    <position x="42" y="41"/>
+                    <position x="23" y="41"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="44" y="44"/>
+                  <connection refLocalId="9">
+                    <position x="42" y="45"/>
+                    <position x="15" y="45"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="GE" hidden="true">
+                  <position x="51" y="40"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="11" width="16" height="2">
+              <position x="7" y="53"/>
+              <variable>AI_ConsignaRaw</variable>
+            </inVariable>
+            <inVariable localId="12" width="8" height="2">
+              <position x="7" y="57"/>
+              <variable>30000</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="LE" localId="13">
+              <position x="44" y="50"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="44" y="53"/>
+                  <connection refLocalId="11">
+                    <position x="42" y="54"/>
+                    <position x="23" y="54"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="44" y="57"/>
+                  <connection refLocalId="12">
+                    <position x="42" y="58"/>
+                    <position x="15" y="58"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="LE" hidden="true">
+                  <position x="51" y="53"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="AND" localId="14">
+              <position x="75" y="43"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="75" y="46"/>
+                  <connection refLocalId="10" formalParameter="GE">
+                    <position x="73" y="47"/>
+                    <position x="63" y="47"/>
+                    <position x="63" y="41"/>
+                    <position x="54" y="41"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="75" y="50"/>
+                  <connection refLocalId="13" formalParameter="LE">
+                    <position x="73" y="51"/>
+                    <position x="63" y="51"/>
+                    <position x="63" y="54"/>
+                    <position x="54" y="54"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="82" y="46"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="AND" localId="15">
+              <position x="105" y="28"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="105" y="31"/>
+                  <connection refLocalId="7" formalParameter="AND">
+                    <position x="103" y="32"/>
+                    <position x="94" y="32"/>
+                    <position x="94" y="19"/>
+                    <position x="85" y="19"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="105" y="35"/>
+                  <connection refLocalId="14" formalParameter="AND">
+                    <position x="103" y="36"/>
+                    <position x="94" y="36"/>
+                    <position x="94" y="47"/>
+                    <position x="85" y="47"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="112" y="31"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="16" width="14" height="2">
+              <position x="131" y="31"/>
+              <connection refLocalId="15" formalParameter="AND">
+                <position x="131" y="32"/>
+                <position x="115" y="32"/>
+              </connection>
+              <variable>AnalogicasOK</variable>
+            </outVariable>
+            <inVariable localId="17" width="15" height="2">
+              <position x="7" y="76"/>
+              <variable>AI_HumedadRaw</variable>
+            </inVariable>
+            <block width="13" height="8" typeName="INT_TO_REAL" localId="18">
+              <position x="40" y="73"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="40" y="76"/>
+                  <connection refLocalId="17">
+                    <position x="38" y="77"/>
+                    <position x="22" y="77"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="INT_TO_REAL" hidden="true">
+                  <position x="52" y="76"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="19" width="8" height="2">
+              <position x="51" y="80"/>
+              <variable>100.0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="MUL" localId="20">
+              <position x="69" y="73"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="69" y="76"/>
+                  <connection refLocalId="18" formalParameter="INT_TO_REAL">
+                    <position x="67" y="77"/>
+                    <position x="55" y="77"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="69" y="80"/>
+                  <connection refLocalId="19">
+                    <position x="67" y="81"/>
+                    <position x="59" y="81"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="MUL" hidden="true">
+                  <position x="76" y="76"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="21" width="9" height="2">
+              <position x="79" y="80"/>
+              <variable>30000.0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="DIV" localId="22">
+              <position x="97" y="73"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="97" y="76"/>
+                  <connection refLocalId="20" formalParameter="MUL">
+                    <position x="95" y="77"/>
+                    <position x="79" y="77"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="97" y="80"/>
+                  <connection refLocalId="21">
+                    <position x="95" y="81"/>
+                    <position x="88" y="81"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="DIV" hidden="true">
+                  <position x="104" y="76"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="23" width="14" height="2">
+              <position x="136" y="76"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <inVariable localId="24" width="8" height="2">
+              <position x="147" y="80"/>
+              <variable>0.0</variable>
+            </inVariable>
+            <block width="8" height="16" typeName="SEL" localId="25">
+              <position x="174" y="73"/>
+              <inputVariables>
+                <variable formalParameter="G">
+                  <position x="174" y="76"/>
+                  <connection refLocalId="23">
+                    <position x="172" y="77"/>
+                    <position x="150" y="77"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN0">
+                  <position x="174" y="80"/>
+                  <connection refLocalId="24">
+                    <position x="172" y="81"/>
+                    <position x="155" y="81"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN1">
+                  <position x="174" y="84"/>
+                  <connection refLocalId="22" formalParameter="DIV">
+                    <position x="172" y="85"/>
+                    <position x="139" y="85"/>
+                    <position x="139" y="77"/>
+                    <position x="107" y="77"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="SEL" hidden="true">
+                  <position x="181" y="76"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="26" width="9" height="2">
+              <position x="205" y="76"/>
+              <connection refLocalId="25" formalParameter="SEL">
+                <position x="205" y="77"/>
+                <position x="184" y="77"/>
+              </connection>
+              <variable>Humedad</variable>
+            </outVariable>
+            <inVariable localId="27" width="16" height="2">
+              <position x="7" y="100"/>
+              <variable>AI_ConsignaRaw</variable>
+            </inVariable>
+            <block width="13" height="8" typeName="INT_TO_REAL" localId="28">
+              <position x="40" y="97"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="40" y="100"/>
+                  <connection refLocalId="27">
+                    <position x="38" y="101"/>
+                    <position x="23" y="101"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="INT_TO_REAL" hidden="true">
+                  <position x="52" y="100"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="29" width="8" height="2">
+              <position x="51" y="104"/>
+              <variable>40.0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="MUL" localId="30">
+              <position x="69" y="97"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="69" y="100"/>
+                  <connection refLocalId="28" formalParameter="INT_TO_REAL">
+                    <position x="67" y="101"/>
+                    <position x="55" y="101"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="69" y="104"/>
+                  <connection refLocalId="29">
+                    <position x="67" y="105"/>
+                    <position x="59" y="105"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="MUL" hidden="true">
+                  <position x="76" y="100"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="31" width="9" height="2">
+              <position x="79" y="104"/>
+              <variable>30000.0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="DIV" localId="32">
+              <position x="97" y="97"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="97" y="100"/>
+                  <connection refLocalId="30" formalParameter="MUL">
+                    <position x="95" y="101"/>
+                    <position x="79" y="101"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="97" y="104"/>
+                  <connection refLocalId="31">
+                    <position x="95" y="105"/>
+                    <position x="88" y="105"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="DIV" hidden="true">
+                  <position x="104" y="100"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="33" width="8" height="2">
+              <position x="109" y="104"/>
+              <variable>35.0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="ADD" localId="34">
+              <position x="126" y="97"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="126" y="100"/>
+                  <connection refLocalId="32" formalParameter="DIV">
+                    <position x="124" y="101"/>
+                    <position x="107" y="101"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="126" y="104"/>
+                  <connection refLocalId="33">
+                    <position x="124" y="105"/>
+                    <position x="117" y="105"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="ADD" hidden="true">
+                  <position x="133" y="100"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="35" width="14" height="2">
+              <position x="136" y="100"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <inVariable localId="36" width="8" height="2">
+              <position x="147" y="104"/>
+              <variable>0.0</variable>
+            </inVariable>
+            <block width="8" height="16" typeName="SEL" localId="37">
+              <position x="174" y="97"/>
+              <inputVariables>
+                <variable formalParameter="G">
+                  <position x="174" y="100"/>
+                  <connection refLocalId="35">
+                    <position x="172" y="101"/>
+                    <position x="150" y="101"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN0">
+                  <position x="174" y="104"/>
+                  <connection refLocalId="36">
+                    <position x="172" y="105"/>
+                    <position x="155" y="105"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN1">
+                  <position x="174" y="108"/>
+                  <connection refLocalId="34" formalParameter="ADD">
+                    <position x="172" y="109"/>
+                    <position x="154" y="109"/>
+                    <position x="154" y="101"/>
+                    <position x="136" y="101"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="SEL" hidden="true">
+                  <position x="181" y="100"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="38" width="10" height="2">
+              <position x="205" y="100"/>
+              <connection refLocalId="37" formalParameter="SEL">
+                <position x="205" y="101"/>
+                <position x="184" y="101"/>
+              </connection>
+              <variable>Consigna</variable>
+            </outVariable>
+            <inVariable localId="39" width="10" height="2">
+              <position x="7" y="125"/>
+              <variable>Consigna</variable>
+            </inVariable>
+            <inVariable localId="40" width="8" height="2">
+              <position x="7" y="129"/>
+              <variable>10.0</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="SUB" localId="41">
+              <position x="51" y="122"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="51" y="125"/>
+                  <connection refLocalId="39">
+                    <position x="49" y="126"/>
+                    <position x="17" y="126"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="51" y="129"/>
+                  <connection refLocalId="40">
+                    <position x="49" y="130"/>
+                    <position x="15" y="130"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="SUB" hidden="true">
+                  <position x="58" y="125"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="42" width="14" height="2">
+              <position x="62" y="125"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <inVariable localId="43" width="8" height="2">
+              <position x="66" y="129"/>
+              <variable>0.0</variable>
+            </inVariable>
+            <block width="8" height="16" typeName="SEL" localId="44">
+              <position x="84" y="122"/>
+              <inputVariables>
+                <variable formalParameter="G">
+                  <position x="84" y="125"/>
+                  <connection refLocalId="42">
+                    <position x="82" y="126"/>
+                    <position x="76" y="126"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN0">
+                  <position x="84" y="129"/>
+                  <connection refLocalId="43">
+                    <position x="82" y="130"/>
+                    <position x="74" y="130"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN1">
+                  <position x="84" y="133"/>
+                  <connection refLocalId="41" formalParameter="SUB">
+                    <position x="82" y="134"/>
+                    <position x="71" y="134"/>
+                    <position x="71" y="126"/>
+                    <position x="61" y="126"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="SEL" hidden="true">
+                  <position x="91" y="125"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="45" width="16" height="2">
+              <position x="112" y="125"/>
+              <connection refLocalId="44" formalParameter="SEL">
+                <position x="112" y="126"/>
+                <position x="94" y="126"/>
+              </connection>
+              <variable>UmbralArranque</variable>
+            </outVariable>
+            <inVariable localId="46" width="12" height="2">
+              <position x="7" y="153"/>
+              <variable>DI_NivelOK</variable>
+            </inVariable>
+            <inVariable localId="47" width="11" height="2">
+              <position x="7" y="157"/>
+              <variable>T#1s500ms</variable>
+            </inVariable>
+            <block width="9" height="12" typeName="TON" localId="48" instanceName="T_Nivel">
+              <position x="41" y="150"/>
+              <inputVariables>
+                <variable formalParameter="IN">
+                  <position x="41" y="153"/>
+                  <connection refLocalId="46">
+                    <position x="39" y="154"/>
+                    <position x="19" y="154"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="PT">
+                  <position x="41" y="157"/>
+                  <connection refLocalId="47">
+                    <position x="39" y="158"/>
+                    <position x="18" y="158"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="Q">
+                  <position x="49" y="153"/>
+                </variable>
+                <variable formalParameter="ET">
+                  <position x="49" y="157"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="49" width="16" height="2">
+              <position x="69" y="153"/>
+              <connection refLocalId="48" formalParameter="Q">
+                <position x="69" y="154"/>
+                <position x="52" y="154"/>
+              </connection>
+              <variable>NivelEstableOK</variable>
+            </outVariable>
+            <inVariable localId="50" width="13" height="2">
+              <position x="7" y="173"/>
+              <variable>DI_ModoAuto</variable>
+            </inVariable>
+            <inVariable localId="51" width="15" height="2">
+              <position x="7" y="177"/>
+              <variable>DI_ModoManual</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="52">
+              <position x="43" y="170"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="43" y="173"/>
+                  <connection refLocalId="50">
+                    <position x="41" y="174"/>
+                    <position x="20" y="174"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="43" y="177"/>
+                  <connection refLocalId="51">
+                    <position x="41" y="178"/>
+                    <position x="22" y="178"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="50" y="173"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="53" width="15" height="2">
+              <position x="74" y="173"/>
+              <connection refLocalId="52" formalParameter="AND">
+                <position x="74" y="174"/>
+                <position x="53" y="174"/>
+              </connection>
+              <variable>ConflictoModo</variable>
+            </outVariable>
+            <inVariable localId="54" width="9" height="2">
+              <position x="7" y="195"/>
+              <variable>Humedad</variable>
+            </inVariable>
+            <inVariable localId="55" width="16" height="2">
+              <position x="7" y="199"/>
+              <variable>UmbralArranque</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="LE" localId="56">
+              <position x="42" y="192"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="42" y="195"/>
+                  <connection refLocalId="54">
+                    <position x="40" y="196"/>
+                    <position x="16" y="196"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="42" y="199"/>
+                  <connection refLocalId="55">
+                    <position x="40" y="200"/>
+                    <position x="23" y="200"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="LE" hidden="true">
+                  <position x="49" y="195"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="57" width="14" height="2">
+              <position x="55" y="199"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="58">
+              <position x="79" y="192"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="79" y="195"/>
+                  <connection refLocalId="56" formalParameter="LE">
+                    <position x="77" y="196"/>
+                    <position x="52" y="196"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="79" y="199"/>
+                  <connection refLocalId="57">
+                    <position x="77" y="200"/>
+                    <position x="69" y="200"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="86" y="195"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="59" width="12" height="2">
+              <position x="108" y="195"/>
+              <connection refLocalId="58" formalParameter="AND">
+                <position x="108" y="196"/>
+                <position x="89" y="196"/>
+              </connection>
+              <variable>PideInicio</variable>
+            </outVariable>
+            <inVariable localId="60" width="9" height="2">
+              <position x="7" y="212"/>
+              <variable>Humedad</variable>
+            </inVariable>
+            <inVariable localId="61" width="10" height="2">
+              <position x="7" y="216"/>
+              <variable>Consigna</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="GE" localId="62">
+              <position x="42" y="209"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="42" y="212"/>
+                  <connection refLocalId="60">
+                    <position x="40" y="213"/>
+                    <position x="16" y="213"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="42" y="216"/>
+                  <connection refLocalId="61">
+                    <position x="40" y="217"/>
+                    <position x="17" y="217"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="GE" hidden="true">
+                  <position x="49" y="212"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="63" width="14" height="2">
+              <position x="55" y="216"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="64">
+              <position x="79" y="209"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="79" y="212"/>
+                  <connection refLocalId="62" formalParameter="GE">
+                    <position x="77" y="213"/>
+                    <position x="52" y="213"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="79" y="216"/>
+                  <connection refLocalId="63">
+                    <position x="77" y="217"/>
+                    <position x="69" y="217"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="86" y="212"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="65" width="9" height="2">
+              <position x="108" y="212"/>
+              <connection refLocalId="64" formalParameter="AND">
+                <position x="108" y="213"/>
+                <position x="89" y="213"/>
+              </connection>
+              <variable>PideFin</variable>
+            </outVariable>
+            <inVariable localId="66" width="15" height="2">
+              <position x="7" y="232"/>
+              <variable>DI_ModoManual</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="67">
+              <position x="43" y="229"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="43" y="232"/>
+                  <connection refLocalId="66">
+                    <position x="41" y="233"/>
+                    <position x="22" y="233"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="50" y="232"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="68" width="13" height="2">
+              <position x="52" y="236"/>
+              <variable>DI_ModoAuto</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="69">
+              <position x="77" y="229"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="77" y="232"/>
+                  <connection refLocalId="67" formalParameter="NOT">
+                    <position x="75" y="233"/>
+                    <position x="53" y="233"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="77" y="236"/>
+                  <connection refLocalId="68">
+                    <position x="75" y="237"/>
+                    <position x="65" y="237"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="84" y="232"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="70" width="16" height="2">
+              <position x="7" y="248"/>
+              <variable>NivelEstableOK</variable>
+            </inVariable>
+            <inVariable localId="71" width="19" height="2">
+              <position x="7" y="252"/>
+              <variable>DI_ProteccionesOK</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="72">
+              <position x="47" y="245"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="47" y="248"/>
+                  <connection refLocalId="70">
+                    <position x="45" y="249"/>
+                    <position x="23" y="249"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="47" y="252"/>
+                  <connection refLocalId="71">
+                    <position x="45" y="253"/>
+                    <position x="26" y="253"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="54" y="248"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="73" width="14" height="2">
+              <position x="55" y="252"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="74">
+              <position x="77" y="245"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="77" y="248"/>
+                  <connection refLocalId="72" formalParameter="AND">
+                    <position x="75" y="249"/>
+                    <position x="57" y="249"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="77" y="252"/>
+                  <connection refLocalId="73">
+                    <position x="75" y="253"/>
+                    <position x="69" y="253"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="84" y="248"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="AND" localId="75">
+              <position x="111" y="239"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="111" y="242"/>
+                  <connection refLocalId="69" formalParameter="AND">
+                    <position x="109" y="243"/>
+                    <position x="98" y="243"/>
+                    <position x="98" y="233"/>
+                    <position x="87" y="233"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="111" y="246"/>
+                  <connection refLocalId="74" formalParameter="AND">
+                    <position x="109" y="247"/>
+                    <position x="98" y="247"/>
+                    <position x="98" y="249"/>
+                    <position x="87" y="249"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="118" y="242"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="76" width="13" height="2">
+              <position x="142" y="242"/>
+              <connection refLocalId="75" formalParameter="AND">
+                <position x="142" y="243"/>
+                <position x="121" y="243"/>
+              </connection>
+              <variable>PermisoAuto</variable>
+            </outVariable>
+            <inVariable localId="77" width="13" height="2">
+              <position x="7" y="270"/>
+              <variable>PermisoAuto</variable>
+            </inVariable>
+            <inVariable localId="78" width="12" height="2">
+              <position x="7" y="274"/>
+              <variable>PideInicio</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="79">
+              <position x="51" y="267"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="51" y="270"/>
+                  <connection refLocalId="77">
+                    <position x="49" y="271"/>
+                    <position x="20" y="271"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="51" y="274"/>
+                  <connection refLocalId="78">
+                    <position x="49" y="275"/>
+                    <position x="19" y="275"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="58" y="270"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="80" width="13" height="2">
+              <position x="7" y="287"/>
+              <variable>PermisoAuto</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="81">
+              <position x="35" y="284"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="35" y="287"/>
+                  <connection refLocalId="80">
+                    <position x="33" y="288"/>
+                    <position x="20" y="288"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="42" y="287"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="82" width="9" height="2">
+              <position x="39" y="291"/>
+              <variable>PideFin</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="OR" localId="83">
+              <position x="59" y="284"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="59" y="287"/>
+                  <connection refLocalId="81" formalParameter="NOT">
+                    <position x="57" y="288"/>
+                    <position x="45" y="288"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="59" y="291"/>
+                  <connection refLocalId="82">
+                    <position x="57" y="292"/>
+                    <position x="48" y="292"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OR" hidden="true">
+                  <position x="66" y="287"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="13" height="12" typeName="RS" localId="84" instanceName="M_Riego">
+              <position x="96" y="270"/>
+              <inputVariables>
+                <variable formalParameter="SET">
+                  <position x="96" y="273"/>
+                  <connection refLocalId="79" formalParameter="AND">
+                    <position x="94" y="274"/>
+                    <position x="77" y="274"/>
+                    <position x="77" y="271"/>
+                    <position x="61" y="271"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="RESET1">
+                  <position x="96" y="277"/>
+                  <connection refLocalId="83" formalParameter="OR">
+                    <position x="94" y="278"/>
+                    <position x="81" y="278"/>
+                    <position x="81" y="288"/>
+                    <position x="69" y="288"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="Q1">
+                  <position x="108" y="273"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="85" width="12" height="2">
+              <position x="127" y="273"/>
+              <connection refLocalId="84" formalParameter="Q1">
+                <position x="127" y="274"/>
+                <position x="111" y="274"/>
+              </connection>
+              <variable>MarchaAuto</variable>
+            </outVariable>
+            <inVariable localId="86" width="12" height="2">
+              <position x="7" y="314"/>
+              <variable>DI_NivelOK</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="87">
+              <position x="39" y="311"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="39" y="314"/>
+                  <connection refLocalId="86">
+                    <position x="37" y="315"/>
+                    <position x="19" y="315"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="46" y="314"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="88" width="19" height="2">
+              <position x="7" y="328"/>
+              <variable>DI_ProteccionesOK</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="89">
+              <position x="39" y="325"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="39" y="328"/>
+                  <connection refLocalId="88">
+                    <position x="37" y="329"/>
+                    <position x="26" y="329"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="46" y="328"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="OR" localId="90">
+              <position x="66" y="315"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="66" y="318"/>
+                  <connection refLocalId="87" formalParameter="NOT">
+                    <position x="64" y="319"/>
+                    <position x="56" y="319"/>
+                    <position x="56" y="315"/>
+                    <position x="49" y="315"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="66" y="322"/>
+                  <connection refLocalId="89" formalParameter="NOT">
+                    <position x="64" y="323"/>
+                    <position x="56" y="323"/>
+                    <position x="56" y="329"/>
+                    <position x="49" y="329"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OR" hidden="true">
+                  <position x="73" y="318"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="91" width="14" height="2">
+              <position x="7" y="342"/>
+              <variable>AnalogicasOK</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="92">
+              <position x="39" y="339"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="39" y="342"/>
+                  <connection refLocalId="91">
+                    <position x="37" y="343"/>
+                    <position x="21" y="343"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="46" y="342"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="93" width="13" height="2">
+              <position x="47" y="346"/>
+              <variable>DI_ModoAuto</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="AND" localId="94">
+              <position x="70" y="339"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="70" y="342"/>
+                  <connection refLocalId="92" formalParameter="NOT">
+                    <position x="68" y="343"/>
+                    <position x="49" y="343"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="70" y="346"/>
+                  <connection refLocalId="93">
+                    <position x="68" y="347"/>
+                    <position x="60" y="347"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="77" y="342"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="95" width="15" height="2">
+              <position x="79" y="343"/>
+              <variable>ConflictoModo</variable>
+            </inVariable>
+            <block width="8" height="12" typeName="OR" localId="96">
+              <position x="101" y="336"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="101" y="339"/>
+                  <connection refLocalId="94" formalParameter="AND">
+                    <position x="99" y="340"/>
+                    <position x="89" y="340"/>
+                    <position x="89" y="343"/>
+                    <position x="80" y="343"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="101" y="343"/>
+                  <connection refLocalId="95">
+                    <position x="99" y="344"/>
+                    <position x="94" y="344"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OR" hidden="true">
+                  <position x="108" y="339"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="OR" localId="97">
+              <position x="135" y="324"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="135" y="327"/>
+                  <connection refLocalId="90" formalParameter="OR">
+                    <position x="133" y="328"/>
+                    <position x="104" y="328"/>
+                    <position x="104" y="319"/>
+                    <position x="76" y="319"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="135" y="331"/>
+                  <connection refLocalId="96" formalParameter="OR">
+                    <position x="133" y="332"/>
+                    <position x="122" y="332"/>
+                    <position x="122" y="340"/>
+                    <position x="111" y="340"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="OR" hidden="true">
+                  <position x="142" y="327"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="98" width="8" height="2">
+              <position x="165" y="327"/>
+              <connection refLocalId="97" formalParameter="OR">
+                <position x="165" y="328"/>
+                <position x="145" y="328"/>
+              </connection>
+              <variable>Alarma</variable>
+            </outVariable>
+            <inVariable localId="99" width="12" height="2">
+              <position x="225" y="361"/>
+              <variable>MarchaAuto</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="MOVE" localId="100">
+              <position x="252" y="358"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="252" y="361"/>
+                  <connection refLocalId="99">
+                    <position x="250" y="362"/>
+                    <position x="237" y="362"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="MOVE" hidden="true">
+                  <position x="259" y="361"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="101" width="15" height="2">
+              <position x="282" y="361"/>
+              <connection refLocalId="100" formalParameter="MOVE">
+                <position x="282" y="362"/>
+                <position x="262" y="362"/>
+              </connection>
+              <variable>DO_MarchaAuto</variable>
+            </outVariable>
+            <inVariable localId="102" width="14" height="2">
+              <position x="225" y="374"/>
+              <variable>DI_KM1Activo</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="MOVE" localId="103">
+              <position x="252" y="371"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="252" y="374"/>
+                  <connection refLocalId="102">
+                    <position x="250" y="375"/>
+                    <position x="239" y="375"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="MOVE" hidden="true">
+                  <position x="259" y="374"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="104" width="17" height="2">
+              <position x="282" y="374"/>
+              <connection refLocalId="103" formalParameter="MOVE">
+                <position x="282" y="375"/>
+                <position x="262" y="375"/>
+              </connection>
+              <variable>DO_PilotoMarcha</variable>
+            </outVariable>
+            <inVariable localId="105" width="8" height="2">
+              <position x="225" y="387"/>
+              <variable>Alarma</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="MOVE" localId="106">
+              <position x="252" y="384"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="252" y="387"/>
+                  <connection refLocalId="105">
+                    <position x="250" y="388"/>
+                    <position x="233" y="388"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="MOVE" hidden="true">
+                  <position x="259" y="387"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="107" width="11" height="2">
+              <position x="282" y="387"/>
+              <connection refLocalId="106" formalParameter="MOVE">
+                <position x="282" y="388"/>
+                <position x="262" y="388"/>
+              </connection>
+              <variable>DO_Alarma</variable>
+            </outVariable>
+            <inVariable localId="108" width="14" height="2">
+              <position x="338" y="361"/>
+              <variable>DI_KM1Activo</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="109">
+              <position x="365" y="358"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="365" y="361"/>
+                  <connection refLocalId="108">
+                    <position x="363" y="362"/>
+                    <position x="352" y="362"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="372" y="361"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="110" width="8" height="2">
+              <position x="338" y="375"/>
+              <variable>Alarma</variable>
+            </inVariable>
+            <block width="8" height="8" typeName="NOT" localId="111">
+              <position x="365" y="372"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="365" y="375"/>
+                  <connection refLocalId="110">
+                    <position x="363" y="376"/>
+                    <position x="346" y="376"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="NOT" hidden="true">
+                  <position x="372" y="375"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <block width="8" height="12" typeName="AND" localId="112">
+              <position x="391" y="362"/>
+              <inputVariables>
+                <variable formalParameter="IN1" hidden="true">
+                  <position x="391" y="365"/>
+                  <connection refLocalId="109" formalParameter="NOT">
+                    <position x="389" y="366"/>
+                    <position x="382" y="366"/>
+                    <position x="382" y="362"/>
+                    <position x="375" y="362"/>
+                  </connection>
+                </variable>
+                <variable formalParameter="IN2" hidden="true">
+                  <position x="391" y="369"/>
+                  <connection refLocalId="111" formalParameter="NOT">
+                    <position x="389" y="370"/>
+                    <position x="382" y="370"/>
+                    <position x="382" y="376"/>
+                    <position x="375" y="376"/>
+                  </connection>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="AND" hidden="true">
+                  <position x="398" y="365"/>
+                </variable>
+              </outputVariables>
+            </block>
+            <outVariable localId="113" width="17" height="2">
+              <position x="418" y="365"/>
+              <connection refLocalId="112" formalParameter="AND">
+                <position x="418" y="366"/>
+                <position x="401" y="366"/>
+              </connection>
+              <variable>DO_PilotoParada</variable>
+            </outVariable>
+          </FBD>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="STD_CNF">
+        <resource name="STD_RES">
+          <globalVars name="AI_HumedadRaw" retain="false">
+            <variable name="AI_HumedadRaw" address="%IW5">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="AI_ConsignaRaw" address="%IW7">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="DI_ModoAuto" address="%IX0.0">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ModoManual" address="%IX0.1">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_NivelOK" address="%IX0.2">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_ProteccionesOK" address="%IX0.3">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DI_KM1Activo" address="%IX0.4">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_MarchaAuto" address="%QX0.0">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoMarcha" address="%QX0.1">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_PilotoParada" address="%QX0.2">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="DO_Alarma" address="%QX0.3">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+          </globalVars>
+          <programInstance name="Main" type="Main"/>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

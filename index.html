@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riego automático por humedad del suelo | Proyecto de automatización</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1a2b35;
+      --muted: #4b606a;
+      --paper: #fff;
+      --canvas: #edf1f2;
+      --line: #d4dee0;
+      --tint: #edf4f3;
+      --accent: #126659;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 1rem/1.55 "Segoe UI", system-ui, sans-serif;
+    }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .wrap { width: min(100% - clamp(1rem, 5vw, 4rem), 86rem); margin-inline: auto; }
+    .masthead { background: #121e27; color: #e5edee; border-bottom: 1px solid #354650; }
+    .masthead-inner { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; flex-wrap: wrap; gap: .35rem 1.4rem; padding-block: .48rem; }
+    .masthead-brand { display: inline-flex; align-items: center; gap: .65rem; color: #f0f6f6; font-size: .9rem; font-weight: 650; text-decoration: none; }
+    .masthead-mark { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 1px solid #638b8a; border-radius: .35rem; color: #ace4cb; font: 700 1rem/1 Consolas, monospace; }
+    nav ul { display: flex; flex-wrap: wrap; gap: .25rem .4rem; padding: 0; margin: 0; list-style: none; }
+    nav a { display: block; padding: .34rem .53rem; color: #c8d7db; border-radius: .3rem; text-decoration: none; font-size: .875rem; }
+    nav a:hover, nav a:focus-visible { background: #293d47; color: #fff; }
+    nav a:focus-visible { outline-color: #b1edd5; }
+    .document { padding-block: clamp(.65rem, 2vw, 1.6rem) 3rem; }
+    section {
+      margin-bottom: 1rem;
+      padding: clamp(1rem, 3.5vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: var(--paper);
+    }
+    h1, h2, h3, h4 { font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif; }
+    h2 { margin: 0 0 0.8rem; line-height: 1.15; font-size: clamp(1.5rem, 2.5vw, 2.1rem); }
+    h3 { margin: 1.5rem 0 0.5rem; font-size: 1.18rem; }
+    p, ul, ol { margin-block: 0.6rem; }
+    .params {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 0.75rem;
+      margin-block: 1rem;
+    }
+    .params div { background: var(--tint); border-radius: 0.4rem; padding: 0.75rem 0.9rem; }
+    .params dt { font-weight: 650; }
+    .params dd { margin: 0.15rem 0 0; }
+    .rule {
+      padding: 0.65rem 0.85rem;
+      border-left: 3px solid var(--accent);
+      background: var(--tint);
+    }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: .48rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 0.62rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    thead th { background: #e6eff1; color: #314956; }
+    tbody tr:nth-child(even) { background: #f5f8f9; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody th { font-weight: 650; }
+    td code, th code { white-space: nowrap; }
+    .muted { color: var(--muted); }
+    .logic { padding: 1rem; border-radius: .5rem; background: #172731; color: #dcecea; overflow: auto; }
+    .downloads, .controls, .readouts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: 0.65rem;
+      margin: 0.8rem 0;
+    }
+    label, output { display: block; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="checkbox"] { accent-color: var(--accent); margin-right: 0.4rem; }
+    button, select { font: inherit; color: var(--ink); padding: 0.35rem 0.65rem; background: #fff; border: 1px solid #789283; border-radius: 0.3rem; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button:disabled { cursor: default; opacity: 0.55; }
+    .readouts > * { margin: 0; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 0.3rem; }
+    .lamp::before { content: ""; display: inline-block; width: 0.73rem; height: 0.73rem; border-radius: 50%; background: #b5c2b9; margin-right: 0.5rem; }
+    .lamp.active::before { background: var(--lamp-color, #257440); }
+    #h2 { --lamp-color: #427199; }
+    #h3 { --lamp-color: #bc3434; }
+    details { margin-block: 0.8rem; }
+    summary { cursor: pointer; font-weight: 600; }
+    @media (max-width: 620px) {
+      .masthead-inner { gap: .3rem; }
+      .masthead-brand { padding-top: .2rem; }
+      nav ul { gap: .15rem; }
+      nav a { padding: .28rem .36rem; font-size: .78rem; }
+    }
+    @media print {
+      body, section, header { color: #111; background: #fff; }
+      .masthead { display: none; }
+      .wrap { width: 100%; }
+      .document { padding-block: 0.5rem; }
+      h1 { font-size: 29pt; }
+      nav { display: none; }
+      section { border: 0; padding: 0; }
+      h2, h3 { break-after: avoid; }
+      tr, .params, .rule { break-inside: avoid; }
+      .logic { background: #f2f5f5; color: #111; white-space: pre-wrap; }
+    }
+  </style>
+  <link rel="stylesheet" href="Imagenes/tablero.css">
+  <link rel="stylesheet" href="Imagenes/proyecto.css">
+</head>
+<body>
+  <header class="masthead" id="indice-proyecto">
+    <div class="wrap masthead-inner">
+      <a class="masthead-brand" href="#proyecto"><span class="masthead-mark" aria-hidden="true">∿</span>Automatización y Control Industrial</a>
+      <nav aria-label="Contenido">
+        <ul>
+          <li><a href="#resumen">Resumen</a></li>
+          <li><a href="#practicas">Prácticas</a></li>
+          <li><a href="#simulador">Tablero</a></li>
+          <li><a href="#secuencia">Secuencia</a></li>
+          <li><a href="#senales">Entradas y salidas</a></li>
+          <li><a href="#plc">PLC</a></li>
+          <li><a href="#cableado">Montaje</a></li>
+          <li><a href="#planos">Planos</a></li>
+          <li><a href="#ensayos">Pruebas</a></li>
+          <li><a href="#capturas">Capturas</a></li>
+          <li><a href="#archivos">Archivos</a></li>
+          <li><a href="Seguridad%20del%20tablero.html">Seguridad</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap document">
+    <section id="proyecto" aria-labelledby="project-title">
+      <header class="project-cover">
+        <div class="project-cover-copy">
+          <h1 id="project-title">Riego automático por humedad del suelo</h1>
+          <p>Riega un sector según la humedad del suelo. S1 selecciona Manual, 0 o Automático. La falta de agua en el depósito detiene la bomba en ambos modos de marcha.</p>
+          <dl class="project-cover-specs">
+            <div><dt>PLC modular · A0</dt><dd>Phoenix Contact AXC 1050 con bus Axioline F</dd></div>
+            <div><dt>Alimentación del tablero</dt><dd>Potencia trifásica de 380 Vca y mando de 24 Vcc</dd></div>
+          </dl>
+          <div class="project-cover-actions">
+            <a href="#simulador">Abrir simulador</a>
+            <a href="#planos">Consultar planos</a>
+            <a href="Riego-automatico-completo.zip" download>Descargar proyecto completo</a>
+          </div>
+        </div>
+        <div class="project-cover-image">
+          <img src="Imagenes/Tablero-interior.webp" width="1560" height="1132" alt="Vista de la maqueta del gabinete con protecciones, relés de mando, PLC y borneras">
+        </div>
+      </header>
+
+      <section class="project-summary" id="resumen" aria-labelledby="summary-title">
+        <div class="summary-heading">
+          <h2 id="summary-title">Resumen técnico</h2>
+          <a href="#senales">Ver tabla completa de entradas y salidas</a>
+        </div>
+
+        <div class="summary-grid" aria-label="Mapa de señales del AXC 1050">
+          <div class="summary-card summary-analog">
+            <h3>Entradas analógicas <span>2 en uso</span></h3>
+            <p class="summary-module">A1 · AXL F AI2 AO2 1H · formato IB IL</p>
+            <dl class="summary-signals">
+              <div><dt><code>AI1</code></dt><dd>B2 mide la humedad <strong>4–20 mA</strong></dd><dd><code>%IW0</code></dd></div>
+              <div><dt><code>AI2</code></dt><dd>P1 ajusta la consigna <strong>0–10 V</strong></dd><dd><code>%IW2</code></dd></div>
+            </dl>
+            <p class="summary-reserve"><strong>AO1 y AO2</strong> quedan desactivadas y en reserva.</p>
+          </div>
+          <div class="summary-card summary-digital">
+            <h3>Entradas digitales <span>5 en uso</span></h3>
+            <p class="summary-module">A2 · AXL F DI16/1 1H · señales de 24 Vcc</p>
+            <dl class="summary-signals">
+              <div><dt><code>DI1</code></dt><dd>S1 en Automático</dd><dd><code>%IX4.0</code></dd></div>
+              <div><dt><code>DI2</code></dt><dd>S1 en Manual</dd><dd><code>%IX4.1</code></dd></div>
+              <div><dt><code>DI3</code></dt><dd>B1 / KN1 · nivel suficiente</dd><dd><code>%IX4.2</code></dd></div>
+              <div><dt><code>DI4</code></dt><dd>KP1 · permiso de protecciones</dd><dd><code>%IX4.3</code></dd></div>
+              <div><dt><code>DI5</code></dt><dd>Auxiliar de KM1 · confirma su estado</dd><dd><code>%IX4.4</code></dd></div>
+            </dl>
+          </div>
+          <div class="summary-card summary-output">
+            <h3>Salidas digitales <span>4 en uso</span></h3>
+            <p class="summary-module">A3 · AXL F DO16/1 1H · señales de 24 Vcc</p>
+            <dl class="summary-signals">
+              <div><dt><code>DO1</code></dt><dd>KA1 · orden de marcha automática</dd><dd><code>%QX6.0</code></dd></div>
+              <div><dt><code>DO2</code></dt><dd>H1 verde · marcha confirmada</dd><dd><code>%QX6.1</code></dd></div>
+              <div><dt><code>DO3</code></dt><dd>H2 blanco · parada sin alarma</dd><dd><code>%QX6.2</code></dd></div>
+              <div><dt><code>DO4</code></dt><dd>H3 rojo · alarma general</dd><dd><code>%QX6.3</code></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <h3 class="summary-subheading">Cómo se diseñó el sistema</h3>
+        <p class="summary-layout">El gabinete separa potencia, mando y señales del PLC en rieles DIN. X1 y PE conectan el motor. X24 distribuye 24 Vcc. X2, X3 y X4 agrupan las señales analógicas, las entradas digitales y las salidas digitales.</p>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <h4>Potencia y alimentación</h4>
+            <p>QS1 secciona, QF1 protege y KM1 conecta la bomba M1. RT1 la protege por sobrecarga. QF2 protege el ramal de PS1, que alimenta mando y PLC. FU24 protege la distribución de 24 Vcc y PS2 entrega la referencia de 10 V a P1.</p>
+            <a href="#planos">Potencia y disposición del tablero</a>
+          </div>
+          <div class="summary-card">
+            <h4>Mando y protecciones</h4>
+            <p>En Manual, S2 y S3 actúan sobre el relé de retención KMN1. En Automático, DO1 activa KA1. El nivel B1/KN1 y el permiso KP1 condicionan ambos modos. S0 actúa sobre KSR1, con rearme por S4 y monitoreo del contacto espejo de KM1.</p>
+            <a href="#cableado">Equipos, borneras y cableado</a>
+          </div>
+          <div class="summary-card">
+            <h4>Lógica del riego</h4>
+            <p>El PLC escala B2 y P1, valida los permisos y exige 1,5 s de nivel suficiente para habilitar el automático. Con una consigna de 55 %, el bloque RS conserva la marcha entre el arranque al 45 % y la parada al 55 %.</p>
+            <a href="#plc">Redes FBD y equivalente Ladder</a>
+          </div>
+        </div>
+
+        <h3 class="summary-subheading">Documentación y pruebas</h3>
+        <dl class="summary-deliverables">
+          <div><dt><a href="#proceso-pc-worx">PC Worx</a></dt><dd>Estación AXC 1050 compilada. Incluye las redes FBD y ejecuta <code>Riego_V2</code> en texto estructurado cada 10 ms.</dd></div>
+          <div><dt><a href="#planos">AutoCAD Electrical</a></dt><dd>Carátula y seis láminas de potencia, mando con EDM, señales y montaje. El gabinete distribuye el cableado por canaletas y borneras.</dd></div>
+          <div><dt><a href="#ensayos">HTML y CADe_SIMU</a></dt><dd>25 comprobaciones del simulador web y prácticas de marcha manual y automática en CADe_SIMU.</dd></div>
+          <div><dt><a href="#archivos">Siemens S7-1200</a></dt><dd>Fuentes SCL y guía de integración. Compilación en TIA Portal y ensayos en PLCSIM pendientes.</dd></div>
+        </dl>
+        <p class="summary-scope">El FAT/SAT del tablero físico queda pendiente.</p>
+      </section>
+
+      <div class="practice-launch" id="practicas">
+        <div>
+          <h2>Demostraciones paso a paso</h2>
+          <p>Elegí una práctica. La explicación y el acceso al plano, cable o bloque aparecen con cada paso.</p>
+        </div>
+        <div class="practice-launch-actions" role="group" aria-label="Iniciar una demostración">
+          <button type="button" id="guide-demo-hysteresis" data-guide-practice="presentation">Histéresis · 50, 45, 50 y 55 %</button>
+          <button type="button" id="guide-demo-water" data-guide-practice="water">Falta y reposición de agua</button>
+          <button type="button" id="guide-demo-emergency" data-guide-practice="emergency">Emergencia y rearme</button>
+          <button type="button" id="guide-demo-manual" data-guide-practice="manual">Marcha y parada manual</button>
+        </div>
+        <noscript><p>Activá JavaScript para iniciar las demostraciones.</p></noscript>
+      </div>
+    </section>
+
+    <section id="simulador" class="workbench" aria-labelledby="simulator-title">
+      <div class="workbench-heading">
+        <div>
+          <h2 id="simulator-title">Simulador del tablero</h2>
+          <p>Probá los mandos y seguí la señal del sensor hasta la bomba.</p>
+        </div>
+        <div class="station-id"><span>PLC del tablero</span><strong>AXC 1050 <span>· Axioline F</span></strong></div>
+        <a class="show-cabinet" href="#panel-visual">Ver gabinete ↓</a>
+      </div>
+      <div class="workbench-grid">
+        <div class="sim-controls" id="mandos-campo">
+          <div class="sim-heading">
+            <h2>Mandos y señales de campo</h2>
+            <a id="chrono-shortcut" href="#registro-maniobras" hidden>Ver cronograma</a>
+            <a id="practice-shortcut" href="#practicas-campo" hidden>Volver a la práctica</a>
+          </div>
+          <label for="mode">S1 · Modo
+            <select id="mode"><option value="manual">M · Manual</option><option value="off" selected>0 · Parada</option><option value="auto">A · Automático</option></select>
+          </label>
+          <label class="range-label" for="humidity">B2 · Humedad <output id="humidity-value" for="humidity">50 %</output>
+            <input id="humidity" type="range" min="0" max="100" value="50">
+          </label>
+          <label class="range-label" for="setpoint">P1 · Consigna de parada <output id="setpoint-value" for="setpoint">55 %</output>
+            <input id="setpoint" type="range" min="35" max="75" value="55">
+          </label>
+          <div class="humidity-band" id="humidity-band" role="img" aria-label="Humedad y umbrales de control">
+            <div class="humidity-track"><span></span></div>
+            <div class="humidity-legend"><span>Arranque <strong id="lower">45 %</strong></span><span>Parada <strong id="upper">55 %</strong></span></div>
+          </div>
+          <div class="checks">
+            <label><input id="level" type="checkbox" checked>Depósito con agua</label>
+            <label><input id="protection" type="checkbox" checked>Protección restablecida</label>
+            <label><input id="analog" type="checkbox" checked>Señal de B2 válida</label>
+          </div>
+          <div class="command-buttons">
+            <button id="reset" type="button">Rearmar S4</button>
+            <button id="start" type="button">Marcha S2</button>
+            <button id="stop" type="button">Parar S3</button>
+            <button id="emergency" type="button" aria-pressed="false">Accionar S0</button>
+          </div>
+          <p id="sim-status" class="rule" role="status" aria-live="polite"></p>
+          <button id="diagnostic-open" class="diagnostic-shortcut" type="button" aria-controls="diagnostico-tablero" hidden>Ver diagnóstico</button>
+          <div class="mini-states">
+            <p>Nivel validado <strong id="level-indication">En espera</strong></p>
+            <p>Orden automática <strong id="auto-indication">Desactivada</strong></p>
+            <p>Auxiliar KM1 · DI5 <strong id="feedback-indication">0 · Abierto</strong></p>
+            <p id="h1" class="lamp">H1 Marcha <strong>Apagado</strong></p>
+            <p id="h2" class="lamp">H2 Parada <strong>Apagado</strong></p>
+            <p id="h3" class="lamp">H3 Alarma <strong>Encendido</strong></p>
+          </div>
+          <div class="sim-faults">
+            <h3>Fallos de señal</h3>
+            <label><input id="consigna-ok" type="checkbox" checked>Señal de P1 válida</label>
+            <label><input id="mode-conflict" type="checkbox">DI1 y DI2 simultáneas</label>
+            <label><input id="edm-open" type="checkbox">Forzar abierto el contacto espejo de KM1 (EDM)</label>
+            <label class="feedback-control" for="km1-feedback">Auxiliar KM1 · DI5
+              <select id="km1-feedback">
+                <option value="follow">Sigue al contactor</option>
+                <option value="open">Forzar contacto abierto</option>
+                <option value="closed">Forzar contacto cerrado</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="panel-visual" tabindex="-1">
+          <div class="panel-stage">
+            <div class="panel-toolbar">
+              <div class="panel-options" role="group" aria-label="Vista del gabinete">
+                <button type="button" data-view="interior" aria-pressed="true">Interior</button>
+                <button type="button" data-view="plc" aria-pressed="false">Detalle del PLC</button>
+                <button type="button" data-view="puerta" aria-pressed="false">Puerta</button>
+                <button type="button" data-view="campo" aria-pressed="false">Campo</button>
+                <button type="button" data-view="plano" aria-pressed="false">Planos</button>
+                <button type="button" data-view="cableado" aria-pressed="false">Cableado</button>
+              </div>
+              <div class="panel-toolbar-actions">
+                <p id="low-water-lamp" class="lamp low-water-lamp" role="status">Falta de agua <strong>Apagado</strong></p>
+                <button id="panel-capture" class="capture" type="button">Guardar captura</button>
+              </div>
+            </div>
+            <p id="panel-capture-result" class="panel-capture-result" role="status"></p>
+            <div id="panel-filters" class="panel-options area-options" role="group" aria-label="Circuito del gabinete">
+              <button type="button" data-area="todas" aria-pressed="true">Todo</button>
+              <button type="button" data-area="potencia" aria-pressed="false">Potencia</button>
+              <button type="button" data-area="mando" aria-pressed="false">Mando</button>
+              <button type="button" data-area="plc" aria-pressed="false">Conexiones PLC</button>
+            </div>
+            <div id="panel-drawing">
+              <canvas id="panel-canvas" width="1560" height="1132" aria-label="Gabinete con componentes seleccionables">Usá el plano T-01 para consultar la disposición.</canvas>
+              <div id="panel-pins" aria-label="Componentes del tablero"></div>
+            </div>
+            <div class="wiring-view" id="panel-wiring" hidden>
+              <div class="wiring-controls">
+                <label for="wiring-family">Área<select id="wiring-family"></select></label>
+                <label for="wiring-circuit">Circuito<select id="wiring-circuit"></select></label>
+                <label for="wiring-wire">Conductor<select id="wiring-wire"></select></label>
+              </div>
+              <div class="wiring-head">
+                <div>
+                  <h3 id="wiring-title"></h3>
+                  <p id="wiring-note"></p>
+                </div>
+                <div class="wiring-actions">
+                  <span id="wiring-state" role="status" hidden></span>
+                  <button type="button" id="wiring-plan">Ver plano</button>
+                  <button type="button" id="wiring-zoom" aria-pressed="false" aria-controls="wiring-viewport">Ampliar gabinete</button>
+                </div>
+              </div>
+              <p class="wiring-selection" id="wiring-selection" role="status"></p>
+              <div id="wiring-viewport" class="wiring-viewport" tabindex="0" role="region" aria-label="Interior del gabinete y cara posterior de la puerta">
+                <canvas id="wiring-canvas" width="2048" height="1280" aria-label="Cables sobre el gabinete, la puerta y las conexiones de campo">Usá el selector de conductor para consultar sus dos extremos.</canvas>
+              </div>
+              <p class="wiring-caption">Elegí un cable en la lista o sobre el gabinete. Las marcas 1 y 2 señalan sus extremos. Los colores y el trazado por canaletas son de referencia.</p>
+              <div class="wiring-details">
+                <h4>Bornes del circuito</h4>
+                <div class="table-scroll wiring-registry" tabindex="0" role="region" aria-label="Lista de conexiones del circuito">
+                  <table aria-label="Conexiones de borne a borne">
+                    <thead><tr><th scope="col">Tramo</th><th scope="col">Extremo 1</th><th scope="col">Extremo 2</th></tr></thead>
+                    <tbody id="wiring-rows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div id="panel-process" hidden>
+              <div class="process-head">
+                <div>
+                  <h3 id="process-title" tabindex="-1">Ciclo de riego</h3>
+                  <p>Modelo acelerado con nivel mínimo de 20 %.</p>
+                </div>
+                <p id="process-status" class="process-status" role="status">Evolución pausada</p>
+              </div>
+              <canvas id="process-canvas" width="1040" height="410" aria-hidden="true"></canvas>
+              <dl class="process-values">
+                <div><dt>Depósito · B1</dt><dd id="process-water">—</dd></div>
+                <div><dt>Bomba · M1</dt><dd id="process-pump">—</dd></div>
+                <div><dt>Suelo · B2</dt><dd id="process-soil">—</dd></div>
+              </dl>
+              <div class="process-controls">
+                <label class="range-label" for="process-level">Nivel del depósito <output id="process-level-value" for="process-level">80 %</output>
+                  <input id="process-level" type="range" min="0" max="100" value="80">
+                </label>
+                <button type="button" id="process-refill">Reponer agua</button>
+                <button type="button" id="process-run">Iniciar evolución</button>
+              </div>
+              <p class="process-tip" id="process-tip">Para ensayar en Automático, rearmá S4 en posición 0 y después seleccioná A.</p>
+              <div class="water-path" role="region" aria-labelledby="water-path-title">
+                <div class="water-path-head">
+                  <h4 id="water-path-title" tabindex="-1">Del nivel a la bomba</h4>
+                  <p id="water-path-mode">En Automático, TON valida el nivel antes de habilitar el riego.</p>
+                </div>
+                <ol class="water-chain">
+                  <li><button type="button" data-open-plan="C-01" aria-label="Ver B1 y KN1 en el plano de mando">B1 · Depósito</button><strong id="water-path-b1">—</strong></li>
+                  <li><button type="button" data-plan-channel="di3" aria-label="Ver DI3 en el plano de entradas digitales">DI3 · Entrada PLC</button><strong id="water-path-di3">—</strong></li>
+                  <li><a href="#fbd-comparacion" aria-label="Ver el temporizador TON en la red FBD">TON · Validación</a><strong id="water-path-ton">—</strong>
+                    <div class="water-clock">
+                      <progress id="water-path-progress" value="0" max="1500" aria-label="Tiempo transcurrido de la validación por nivel"></progress>
+                      <span id="water-path-elapsed">0,0 / 1,5 s</span>
+                    </div>
+                  </li>
+                  <li><button type="button" data-open-plan="P-01" aria-label="Ver KM1 y M1 en el plano de potencia">M1 · Bomba</button><strong id="water-path-pump">—</strong></li>
+                </ol>
+              </div>
+              <div class="field-practice" id="practicas-campo">
+                <h4>Prácticas guiadas</h4>
+                <div class="practice-controls">
+                  <label for="practice-scenario">Escenario
+                    <select id="practice-scenario">
+                      <option value="humidity">Ciclo por humedad</option>
+                      <option value="presentation">Histéresis · 55 %</option>
+                      <option value="water">Falta y reposición de agua</option>
+                      <option value="emergency">Emergencia y rearme</option>
+                      <option value="manual">Marcha y parada manual</option>
+                    </select>
+                  </label>
+                  <button id="practice-run" type="button">Iniciar práctica</button>
+                  <button id="practice-loop" type="button" aria-pressed="false">En bucle</button>
+                  <label for="practice-observe">Tiempo para observar
+                    <select id="practice-observe">
+                      <option value="3000">3 s</option><option value="5000" selected>5 s</option>
+                      <option value="8000">8 s</option><option value="12000">12 s</option>
+                      <option value="manual">Paso a paso</option>
+                    </select>
+                  </label>
+                  <a href="#mandos-campo" id="practice-commands" hidden>Ir a los mandos</a>
+                </div>
+                <p id="practice-status" class="practice-status" role="status">Elegí Paso a paso para revisar cada maniobra en los planos y seguir con Siguiente paso.</p>
+                <ol id="practice-steps" class="practice-steps" hidden></ol>
+              </div>
+              <figure class="process-trend" aria-labelledby="process-trend-title">
+                <figcaption>
+                  <div>
+                    <h4 id="process-trend-title">Evolución del riego</h4>
+                    <p>Últimos 60 segundos de evolución.</p>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button id="process-trend-save" type="button" disabled>Guardar gráfica PNG</button>
+                    <button id="process-trend-csv" type="button" disabled>Exportar CSV</button>
+                  </div>
+                </figcaption>
+                <ul class="process-trend-legend" aria-label="Leyenda de la gráfica">
+                  <li class="trend-humidity">Humedad</li>
+                  <li class="trend-water">Nivel del depósito</li>
+                  <li class="trend-band">Banda de histéresis</li>
+                  <li class="trend-minimum">Mínimo B1</li>
+                  <li class="trend-pump">M1 en marcha</li>
+                </ul>
+                <canvas id="process-trend-plot" role="img" aria-label="Historial de humedad, nivel, banda de histéresis y marcha de la bomba"></canvas>
+                <div class="trend-inspection" id="process-trend-inspection" hidden>
+                  <label class="range-label" for="process-trend-moment">Instante del registro <output id="process-trend-time" for="process-trend-moment">0 s</output>
+                    <input id="process-trend-moment" type="range" min="0" max="0" step="1" value="0">
+                  </label>
+                  <button id="process-trend-latest" type="button" disabled>Volver al último dato</button>
+                  <p id="process-trend-reading" class="trend-reading"></p>
+                </div>
+              </figure>
+            </div>
+            <div id="panel-plan" hidden>
+              <div class="plan-controls">
+                <label for="panel-sheet-picker">Lámina
+                  <select id="panel-sheet-picker">
+                    <option value="P-01">P-01 · Potencia</option><option value="C-01">C-01 · Mando</option>
+                    <option value="I-01">I-01 · Entradas analógicas</option><option value="I-02">I-02 · Entradas digitales</option>
+                    <option value="O-01">O-01 · Salidas digitales</option><option value="T-01">T-01 · Montaje y borneras</option>
+                  </select>
+                </label>
+                <label for="plan-signal" id="plan-signal-control" hidden>Resaltar canal
+                  <select id="plan-signal"></select>
+                </label>
+                <label id="plan-live-control" hidden><input id="plan-live-toggle" type="checkbox" checked>Mostrar estados del simulador</label>
+                <button type="button" id="plan-zoom" aria-pressed="false" aria-controls="plan-viewport">Ampliar lámina</button>
+                <button type="button" id="plan-wiring">Ver cableado</button>
+              </div>
+              <div class="plan-live" id="plan-live" hidden>
+                <p class="plan-live-caption" id="plan-live-caption"></p>
+                <ul class="plan-live-bits" id="plan-live-bits" aria-label="Estados simulados"></ul>
+                <p id="plan-live-channel" class="plan-live-channel" hidden></p>
+                <p class="plan-key" id="plan-flow-key"><span class="plan-key-run">Recorrido activo</span><span class="plan-key-stop">Punto de interrupción</span></p>
+              </div>
+              <div class="plan-viewport" id="plan-viewport" tabindex="0" role="region" aria-label="Lámina eléctrica">
+                <div class="plan-media">
+                  <a href="Imagenes/P-01.webp" id="panel-sheet-link" target="_blank" rel="noopener" aria-label="Abrir el plano en tamaño completo">
+                    <img src="Imagenes/P-01.webp" id="panel-sheet" alt="Potencia · alimentación y protección" width="2000" height="1414">
+                  </a>
+                  <div id="plan-overlay" aria-hidden="true"></div>
+                  <canvas id="plan-live-overlay" width="2000" height="1414" aria-hidden="true" hidden></canvas>
+                </div>
+              </div>
+              <div class="plan-live-actions" id="plan-live-actions" hidden>
+                <button type="button" id="plan-live-peer">Ver potencia P-01</button>
+                <a href="#fbd-marcha" id="plan-live-fbd" hidden>Ver red FBD</a>
+                <button type="button" id="plan-live-capture">Guardar PNG con estados</button>
+                <span id="plan-live-result" role="status"></span>
+              </div>
+              <div id="plan-trace" class="plan-trace" hidden>
+                <p id="plan-trace-caption" class="panel-caption" hidden></p>
+                <button id="plan-terminal-back" type="button">Ver bornera</button>
+              </div>
+            </div>
+            <p id="panel-caption" class="panel-caption">Vista interior del gabinete · rieles DIN, canaletas y borneras</p>
+          </div>
+          <div class="part-inspector" id="panel-inspector">
+            <button id="panel-part-zoom" class="part-photo" type="button" hidden>
+              <img id="panel-part-photo" alt="">
+            </button>
+            <div>
+              <div class="part-title"><strong id="panel-part-id">KM1</strong><h3 id="panel-part-name">Contactor de la bomba</h3></div>
+              <p id="panel-part-text"></p>
+              <p id="panel-part-terminals" class="part-state" hidden></p>
+              <p id="panel-part-state" class="part-state" hidden></p>
+              <p id="panel-part-reference" hidden><a id="panel-part-source" target="_blank" rel="noopener"></a></p>
+            </div>
+            <button id="panel-part-sheet" type="button" data-sheet="P-01">Ver plano P-01</button>
+            <button id="panel-part-wiring" type="button" hidden>Ver cables en tablero</button>
+          </div>
+          <dialog id="component-dialog" class="component-dialog" aria-labelledby="component-dialog-title">
+            <form method="dialog"><button type="submit">Cerrar</button></form>
+            <h3 id="component-dialog-title"></h3>
+            <div class="component-views">
+              <figure><img id="component-photo" alt=""><figcaption id="component-photo-caption"></figcaption></figure>
+              <figure id="component-face-figure" hidden><img id="component-face" alt=""><figcaption>Vista frontal</figcaption></figure>
+            </div>
+          </dialog>
+        </div>
+      </div>
+      <div class="live-strip" aria-label="Relación entre campo, PLC, mando y potencia">
+        <div><span>Campo · B2 / P1</span><strong id="trace-field">—</strong><a class="fbd-shortcut" href="#escalado-analogico">Ver escalado analógico</a></div>
+        <div><span>FBD · permiso / RS</span><strong id="trace-fbd">—</strong><a class="fbd-shortcut" href="#fbd-marcha">Ver red de marcha</a></div>
+        <div><span>Mando · KA1 / KMN1</span><strong id="trace-relay">—</strong><button class="plan-shortcut" type="button" id="guide-control" data-open-plan="C-01">Ver mando C-01</button></div>
+        <div><span>Potencia · KM1 / M1</span><strong id="trace-power">—</strong><button class="plan-shortcut" type="button" id="guide-power" data-open-plan="P-01">Ver potencia P-01</button></div>
+      </div>
+      <div class="diagnostic" id="diagnostico-tablero" hidden>
+        <h3 id="diagnostico-titulo" tabindex="-1">Diagnóstico del tablero</h3>
+        <div class="diagnostic-overview">
+          <div>
+            <p id="diagnostic-mode" class="diagnostic-mode">—</p>
+            <p id="diagnostic-verdict" class="diagnostic-verdict">—</p>
+          </div>
+          <button type="button" id="diagnostic-save">Guardar diagnóstico PNG</button>
+          <a href="#mandos-campo">Volver a los mandos</a>
+        </div>
+        <ul id="diagnostic-causes" class="diagnostic-causes" aria-label="Condiciones pendientes" hidden></ul>
+        <div class="diagnostic-grid">
+          <div class="diagnostic-card">
+            <div class="diagnostic-head"><h3>Mando cableado</h3><button type="button" data-open-plan="C-01">Plano C-01</button></div>
+            <dl>
+              <div><dt>S0 / KSR1</dt><dd id="diagnostic-s0">—</dd></div>
+              <div><dt>RT1 · Térmico</dt><dd id="diagnostic-rt1">—</dd></div>
+              <div><dt><a href="#recorrido" data-trace="di4">KP1 · Permiso</a></dt><dd id="diagnostic-kp1">—</dd></div>
+              <div><dt><a href="#recorrido" data-trace="di3">B1 / KN1 · Nivel</a></dt><dd id="diagnostic-b1">—</dd></div>
+            </dl>
+          </div>
+          <div class="diagnostic-card">
+            <div class="diagnostic-head"><h3>Permisos del PLC</h3><a href="#fbd-marcha">Red FBD</a></div>
+            <dl>
+              <div><dt>S1 · DI1 / DI2</dt><dd id="diagnostic-selector">—</dd></div>
+              <div><dt>TON.Q · Nivel en Auto</dt><dd id="diagnostic-ton">—</dd></div>
+              <div><dt><a href="#recorrido" data-trace="ai1">B2 · Humedad</a></dt><dd id="diagnostic-b2">—</dd></div>
+              <div><dt><a href="#recorrido" data-trace="ai2">P1 · Consigna</a></dt><dd id="diagnostic-p1">—</dd></div>
+              <div><dt>RS · Memoria</dt><dd id="diagnostic-rs">—</dd></div>
+            </dl>
+          </div>
+          <div class="diagnostic-card">
+            <div class="diagnostic-head"><h3>Marcha y confirmación</h3><button type="button" data-open-plan="P-01">Plano P-01</button></div>
+            <dl>
+              <div><dt><a href="#recorrido" data-trace="do1">DO1 / KA1 · Auto</a></dt><dd id="diagnostic-ka1">—</dd></div>
+              <div><dt>KMN1 · Manual</dt><dd id="diagnostic-kmn1">—</dd></div>
+              <div><dt>KM1 / M1</dt><dd id="diagnostic-km1">—</dd></div>
+              <div><dt><a href="#recorrido" data-trace="di5">DI5 / H1 · Confirmación</a></dt><dd id="diagnostic-di5">—</dd></div>
+              <div><dt><a href="#recorrido" data-trace="do4">DO4 / H3 · Alarma</a></dt><dd id="diagnostic-h3">—</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="signal-tracer" id="recorrido">
+        <div class="tracer-toolbar">
+          <label for="trace-choice">Seguir una señal</label>
+          <select id="trace-choice">
+            <optgroup label="Analógicas">
+              <option value="ai1">AI1 · Humedad B2</option>
+              <option value="ai2">AI2 · Consigna P1</option>
+            </optgroup>
+            <optgroup label="Entradas digitales">
+              <option value="di1">DI1 · S1 Automático</option><option value="di2">DI2 · S1 Manual</option>
+              <option value="di3">DI3 · Nivel B1</option><option value="di4">DI4 · Permiso KP1</option>
+              <option value="di5">DI5 · Auxiliar de KM1</option>
+            </optgroup>
+            <optgroup label="Salidas digitales">
+              <option value="do1">DO1 · Relé KA1</option><option value="do2">DO2 · Piloto H1</option>
+              <option value="do3">DO3 · Piloto H2</option><option value="do4">DO4 · Piloto H3</option>
+            </optgroup>
+          </select>
+          <span class="trace-reading" id="tracer-value">—</span>
+        </div>
+        <ol class="tracer-steps" id="tracer-steps" aria-label="Recorrido de la señal"></ol>
+        <p class="tracer-process">
+          <a href="#proceso-pc-worx">PC Worx</a>
+          <code id="tracer-process"></code>
+          <span>· posición relativa en el módulo</span>
+        </p>
+        <div class="tracer-actions">
+          <button type="button" id="tracer-terminal">Ver bornera</button>
+          <button type="button" id="tracer-module">Ver módulo</button>
+          <button type="button" id="tracer-sheet" data-open-plan="I-01">Ver plano I-01</button>
+          <a href="#bloques-fbd" id="tracer-fbd">Ver red FBD</a>
+        </div>
+      </div>
+      <p class="muted panel-footnote">Las imágenes de catálogo muestran los modelos del PLC y equipos de referencia para potencia y mando. Los recorridos resaltados y los LED representan estados de la simulación. Consultá los bornes en los planos y verificá las medidas con los componentes definitivos.</p>
+      <noscript><p>Activá JavaScript para simular el tablero. Las capturas y los planos se pueden abrir sin JavaScript.</p></noscript>
+    </section>
+
+    <section id="secuencia">
+      <h2>Secuencia de funcionamiento</h2>
+      <p>El proyecto contempla un sector de riego, un depósito, una bomba y un selector de tres posiciones <strong>Manual / 0 / Automático</strong>.</p>
+
+      <dl class="params">
+        <div><dt>Humedad medida</dt><dd>4–20 mA, escalados a 0–100 % en el modelo de ensayo</dd></div>
+        <div><dt>Consigna de parada</dt><dd>35–75 % ajustables con potenciómetro de 0–10 V</dd></div>
+        <div><dt>Histéresis</dt><dd>10 puntos porcentuales entre arranque y parada</dd></div>
+      </dl>
+
+      <p class="muted">Los rangos de humedad y consigna son supuestos de simulación. La conversión a humedad física del suelo y el ajuste de riego dependen de la calibración del sensor y del sustrato.</p>
+      <ol>
+        <li><strong>Posición 0.</strong> La bomba queda sin orden de marcha.</li>
+        <li><strong>Manual.</strong> Los pulsadores de marcha y parada gobiernan el mando cableado. El nivel de agua y las protecciones siguen condicionando la marcha.</li>
+        <li><strong>Automático.</strong> Con las entradas válidas, nivel suficiente y protecciones habilitadas, la bomba arranca al alcanzar el umbral inferior. Sigue funcionando hasta el umbral superior. Entre ambos valores conserva el estado anterior.</li>
+        <li><strong>Pérdida de permiso.</strong> La falta de agua o una protección abierta detiene la bomba en ambos modos. La pérdida de una señal analógica válida borra la orden automática. Cuando se restablece el nivel o la señal, el automático vuelve a evaluar el umbral de arranque.</li>
+        <li><strong>Rearme.</strong> Tras una emergencia, liberá S0 y poné el selector en 0. El primer pulso completo de S4 habilita KSR1 si el contacto espejo de KM1 está cerrado. El segundo rearma KP1 con RT1 restablecido. Tras un disparo de RT1 con KSR1 habilitado alcanza un pulso para KP1.</li>
+      </ol>
+      <p class="rule">Con la consigna en <strong>55 %</strong>, la bomba arranca a <strong>45 % o menos</strong> y se detiene a <strong>55 % o más</strong>. Si entra a automático con la bomba parada y el suelo al 50 %, espera hasta el 45 %.</p>
+    </section>
+
+    <section id="senales">
+      <h2>Entradas y salidas</h2>
+      <p>Se usan <strong>2 entradas analógicas, 5 entradas digitales y 4 salidas digitales</strong>. Las etiquetas AI1, DI1 y DO1 identifican canales del proyecto.</p>
+      <p class="io-wiring-note">La posición byte.bit corresponde al módulo. Consultá las <a href="Phoenix%20Contact/Estacion%20AXC%201050/Mapa%20de%20proceso%20Axioline.csv">once direcciones absolutas verificadas en PC Worx</a>.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de entradas y salidas">
+        <table id="io-grid">
+          <thead>
+            <tr><th scope="col">Canal</th><th scope="col">Variable</th><th scope="col" class="io-function">Elemento de campo</th><th scope="col" class="io-function">Significado</th><th scope="col" class="io-wiring">Bornera y módulo</th><th scope="col" class="io-wiring">Dato de proceso PC Worx</th><th scope="col" class="io-wiring">Plano</th><th scope="col">Valor simulado</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><a href="#recorrido" data-trace="ai1">AI1</a></th><td><code>AI_HumedadRaw</code></td><td>Transmisor de humedad B2</td><td>Medición de 4–20 mA</td><td id="io-ai1" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="ai2">AI2</a></th><td><code>AI_ConsignaRaw</code></td><td>Potenciómetro P1</td><td>Ajuste de 0–10 V</td><td id="io-ai2" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di1">DI1</a></th><td><code>DI_ModoAuto</code></td><td>Selector de modo</td><td>1 indica posición Automático</td><td id="io-di1" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di2">DI2</a></th><td><code>DI_ModoManual</code></td><td>Selector de modo</td><td>1 indica posición Manual</td><td id="io-di2" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di3">DI3</a></th><td><code>DI_NivelOK</code></td><td>Relé KN1 de nivel mínimo B1</td><td>1 indica agua suficiente</td><td id="io-di3" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di4">DI4</a></th><td><code>DI_ProteccionesOK</code></td><td>Auxiliar de KP1</td><td>1 indica permiso disponible</td><td id="io-di4" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di5">DI5</a></th><td><code>DI_KM1Activo</code></td><td>Contacto auxiliar de KM1</td><td>1 indica señal de contacto auxiliar cerrado</td><td id="io-di5" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="do1">DO1</a></th><td><code>DO_MarchaAuto</code></td><td>Relé KA1</td><td>Orden de marcha emitida por el PLC</td><td id="io-do1" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="do2">DO2</a></th><td><code>DO_PilotoMarcha</code></td><td>Piloto verde H1</td><td>Sigue la entrada DI5 en cualquier modo</td><td id="io-do2" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="do3">DO3</a></th><td><code>DO_PilotoParada</code></td><td>Piloto blanco H2</td><td>DI5 en 0 y ausencia de alarma</td><td id="io-do3" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="do4">DO4</a></th><td><code>DO_Alarma</code></td><td>Piloto rojo H3</td><td>Nivel bajo, protección abierta, modo incoherente o fallo analógico en Automático</td><td id="io-do4" class="live-value">—</td></tr>
+            <tr><th scope="row">AO1 / AO2</th><td>Canales de reserva</td><td>Módulo A1</td><td>Disponibles para una ampliación</td><td class="io-wiring">A1 · salidas analógicas</td><td class="io-wiring">Sin variable asignada</td><td class="io-wiring">—</td><td class="live-value">Sin asignación</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Los pulsadores de marcha y parada manual pertenecen al plano de mando cableado. El PLC usa DI5 para señalizar. En el simulador, desde <strong>Otros fallos de señal</strong> se puede forzar el auxiliar y comparar la orden DO1, la bobina de KM1 y la indicación de H1. La discrepancia se muestra como aviso del HTML. La salida de alarma DO4 sigue la lógica del FBD.</p>
+    </section>
+
+    <section id="plc">
+      <h2>Lógica del PLC</h2>
+      <p>El programa <code>Main</code> de PC Worx está en <strong>FBD</strong>. Lee y escala las entradas, valida el nivel y reúne los permisos antes de decidir la marcha. El bloque RS conserva la orden dentro de la banda de humedad y MOVE la transfiere a DO1. El texto IEC anotado y la fuente Siemens permiten comparar esa misma secuencia con la versión en bloques.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Unidades de programa">
+        <table>
+          <thead>
+            <tr><th scope="col">Unidad de programa</th><th scope="col">Lenguaje</th><th scope="col">Función en el riego</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>AIn</code></th><td>FBD</td><td>Lee humedad y potenciómetro.</td></tr>
+            <tr><th scope="row"><code>Escalado</code></th><td>FBD</td><td>Convierte las dos lecturas a porcentaje y obtiene los umbrales. El diagnóstico de los canales se definirá con la configuración de la tarjeta.</td></tr>
+            <tr><th scope="row"><code>DIn</code></th><td>FBD</td><td>Lee selector, nivel, protecciones y contacto auxiliar.</td></tr>
+            <tr><th scope="row"><code>DIn_Filtrado</code></th><td>FBD</td><td>Valida el retorno a nivel suficiente tras 1,5 s continuos. La pérdida de nivel o de protección retira el permiso de inmediato.</td></tr>
+            <tr><th scope="row"><code>Control_OnOff</code></th><td>FBD</td><td>Compara la humedad con los umbrales y emite las peticiones de inicio y fin.</td></tr>
+            <tr><th scope="row"><code>Logica</code></th><td>FBD con RS</td><td>Combina permisos, retiene la orden automática entre umbrales y calcula la señalización. El esquema Ladder equivalente está abajo.</td></tr>
+            <tr><th scope="row"><code>Digital_Outputs</code></th><td>FBD</td><td>Transfiere la orden y los estados de señalización a las cuatro salidas físicas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="bloques-fbd">Redes en bloques FBD</h3>
+      <ol class="fbd-network" aria-label="Bloques FBD y estados simulados">
+        <li id="fbd-escalado" data-fbd-stage="escalado" tabindex="-1">
+          <h4>Validación y escalado</h4>
+          <p><code>GE · LE · AND · SEL</code></p>
+          <dl><dt>AnalogicasOK</dt><dd id="fbd-analog">—</dd><dt>Humedad</dt><dd id="fbd-humidity">—</dd><dt>Consigna</dt><dd id="fbd-target">—</dd></dl>
+        </li>
+        <li id="fbd-comparacion" data-fbd-stage="comparacion" tabindex="-1">
+          <h4>Nivel y comparación</h4>
+          <p><code>TON · LE · GE</code></p>
+          <dl><dt>TON.Q</dt><dd id="fbd-ton">—</dd><dt>PideInicio</dt><dd id="fbd-start">—</dd><dt>PideFin</dt><dd id="fbd-stop">—</dd></dl>
+          <a class="fbd-shortcut" id="fbd-level-back" href="#water-path-title">Ver depósito y temporización</a>
+        </li>
+        <li data-fbd-stage="biestable">
+          <h4>Permiso y memoria</h4>
+          <p><code>AND · NOT · OR · RS</code></p>
+          <dl><dt>PermisoAuto</dt><dd id="fbd-permit">—</dd><dt>RS.SET</dt><dd id="fbd-set">—</dd><dt>RS.RESET1</dt><dd id="fbd-reset">—</dd><dt>RS.Q1</dt><dd id="fbd-output">—</dd></dl>
+        </li>
+        <li id="fbd-salidas" data-fbd-stage="salidas" tabindex="-1">
+          <h4>Salidas y pilotos</h4>
+          <p><code>MOVE · OR · AND</code></p>
+          <dl><dt>DO1 · KA1</dt><dd id="fbd-do1">—</dd><dt>DO2 · H1</dt><dd id="fbd-do2">—</dd><dt>DO3 · H2</dt><dd id="fbd-do3">—</dd><dt>DO4 · H3</dt><dd id="fbd-do4">—</dd></dl>
+        </li>
+      </ol>
+      <figure class="fbd-diagram" id="fbd-marcha" tabindex="-1" aria-labelledby="fbd-marcha-titulo">
+        <figcaption>
+          <h4 id="fbd-marcha-titulo">Red FBD de marcha automática</h4>
+          <div class="fbd-actions">
+            <button type="button" id="fbd-demo">Ver ciclo en bucle</button>
+            <a id="guide-ladder" href="#ladder-marcha">Ver Ladder</a>
+            <a href="#mandos-campo">Ver todos los mandos</a>
+          </div>
+        </figcaption>
+        <div class="fbd-adjustments" role="group" aria-label="Mandos y entradas de la red FBD">
+          <div class="fbd-command-row">
+            <label for="fbd-mode">S1 · Modo
+              <select id="fbd-mode" aria-describedby="fbd-march-state"></select>
+            </label>
+            <button type="button" id="fbd-rearm" aria-describedby="fbd-march-state" disabled>Rearmar S4</button>
+          </div>
+          <label class="range-label" for="fbd-adjust-humidity">B2 · Humedad <output id="fbd-adjust-humidity-value" for="fbd-adjust-humidity">50 %</output>
+            <input id="fbd-adjust-humidity" type="range">
+          </label>
+          <label class="range-label" for="fbd-adjust-setpoint">P1 · Consigna de parada <output id="fbd-adjust-setpoint-value" for="fbd-adjust-setpoint">55 %</output>
+            <input id="fbd-adjust-setpoint" type="range">
+          </label>
+        </div>
+        <div class="fbd-flow">
+          <div class="fbd-branch">
+            <div class="fbd-inputs">
+              <div class="fbd-input" data-fbd-signal="permit"><code>PermisoAuto</code><span class="fbd-bit">–</span></div>
+              <div class="fbd-input" data-fbd-signal="start"><code>PideInicio</code><span class="fbd-bit">–</span></div>
+            </div>
+            <strong class="fbd-function" data-fbd-signal="set">AND</strong>
+            <div class="fbd-wire" data-fbd-signal="set" aria-hidden="true"><code>SET</code></div>
+          </div>
+          <div class="fbd-branch">
+            <div class="fbd-inputs">
+              <div class="fbd-input" data-fbd-signal="permissionMissing"><code>PermisoAuto</code><strong class="fbd-inline-function">NOT</strong><span class="fbd-bit">–</span></div>
+              <div class="fbd-input" data-fbd-signal="stop"><code>PideFin</code><span class="fbd-bit">–</span></div>
+            </div>
+            <strong class="fbd-function" data-fbd-signal="reset">OR</strong>
+            <div class="fbd-wire" data-fbd-signal="reset" aria-hidden="true"><code>RESET1</code></div>
+          </div>
+          <div class="fbd-rs" aria-label="Biestable de marcha automática">
+            <div class="fbd-rs-name"><strong>RS</strong> <code>M_Riego</code></div>
+            <div class="fbd-rs-pin fbd-rs-set" data-fbd-signal="set"><code>SET</code><span class="fbd-bit">–</span></div>
+            <div class="fbd-rs-pin fbd-rs-reset" data-fbd-signal="reset"><code>RESET1</code><span class="fbd-bit">–</span></div>
+            <div class="fbd-rs-pin fbd-rs-q" data-fbd-signal="march"><code>Q1</code><span class="fbd-bit">–</span></div>
+          </div>
+          <div class="fbd-out" data-fbd-signal="march">
+            <code>MarchaAuto</code>
+            <strong class="fbd-inline-function">MOVE</strong>
+            <a href="#recorrido" data-trace="do1" aria-label="Seguir DO1 hasta el relé KA1">DO1</a><span class="fbd-bit">–</span>
+          </div>
+        </div>
+        <p class="fbd-march-state" id="fbd-march-state" role="status">Los valores 0 y 1 se actualizan con los mandos del simulador.</p>
+        <div class="fbd-permit">
+          <strong>Condiciones de <code>PermisoAuto</code></strong>
+          <ul aria-label="Condiciones necesarias para habilitar la marcha automática">
+            <li data-fbd-signal="auto"><a href="#recorrido" data-trace="di1">DI1 · Auto</a><span class="fbd-bit">–</span></li>
+            <li data-fbd-signal="noManual"><a href="#recorrido" data-trace="di2">NOT DI2 · Fuera de Manual</a><span class="fbd-bit">–</span></li>
+            <li data-fbd-signal="level"><a href="#recorrido" data-trace="di3">DI3 · Nivel confirmado por TON</a><span class="fbd-bit">–</span></li>
+            <li data-fbd-signal="armed"><a href="#recorrido" data-trace="di4">DI4 · Permiso de KP1</a><span class="fbd-bit">–</span></li>
+            <li data-fbd-signal="analog"><a href="#recorrido" data-trace="ai1" aria-label="Seguir AI1, humedad B2">AI1</a> y <a href="#recorrido" data-trace="ai2" aria-label="Seguir AI2, consigna P1">AI2</a><span>· Analógicas válidas</span><span class="fbd-bit">–</span></li>
+          </ul>
+        </div>
+      </figure>
+      <ol>
+        <li><code>GE</code> y <code>LE</code> verifican el rango de cada analógica. Los bloques <code>AND</code> producen <code>AnalogicasOK</code>.</li>
+        <li><code>INT_TO_REAL</code>, <code>MUL</code>, <code>DIV</code>, <code>ADD</code> y <code>SUB</code> calculan humedad, consigna y umbral inferior. <code>SEL</code> entrega cero si falla la validación.</li>
+        <li><code>TON</code> confirma 1,5 s de nivel suficiente. Al faltar agua se desactiva sin retardo.</li>
+        <li><code>LE</code> compara la humedad con el umbral de arranque. <code>GE</code> compara la humedad con la consigna de parada.</li>
+        <li><code>AND</code> reúne los permisos. El biestable <code>RS</code> memoriza la orden automática. Su <code>RESET1</code> recibe pérdida de permiso o petición de parada y tiene prioridad sobre <code>SET</code>.</li>
+        <li><code>OR</code>, <code>AND</code> y <code>NOT</code> producen el estado de alarma y el piloto de parada. <code>MOVE</code> transfiere las señales restantes a las salidas.</li>
+      </ol>
+
+      <h3 id="escalado-analogico">Escalado para los ensayos</h3>
+      <p>El transmisor B2 representa 0 a 100 % con 4 a 20 mA. El potenciómetro P1 fija una consigna de 35 a 75 % con 0 a 10 V. El umbral de arranque queda 10 puntos por debajo de la consigna.</p>
+      <pre class="logic"><code>Humedad [%] = (Corriente [mA] − 4) × 100 / 16
+Consigna [%] = 35 + Tensión [V] × 40 / 10</code></pre>
+      <div class="analog-bench" id="analog-bench" hidden>
+        <h4>Lecturas del tablero en ambos PLC</h4>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Códigos brutos en Phoenix Contact y Siemens">
+          <table class="analog-live">
+            <thead><tr><th scope="col">Canal</th><th scope="col">Señal</th><th scope="col">Phoenix · IB IL</th><th scope="col">Siemens · SM 1231</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">B2 · Humedad</th><td id="analog-live-field-b2">—</td><td id="analog-live-phoenix-b2"><span>—</span><span class="analog-hex"></span></td><td id="analog-live-siemens-b2"><span>—</span><span class="analog-hex"></span></td></tr>
+              <tr><th scope="row">P1 · Consigna</th><td id="analog-live-field-p1">—</td><td id="analog-live-phoenix-p1"><span>—</span><span class="analog-hex"></span></td><td id="analog-live-siemens-p1"><span>—</span><span class="analog-hex"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="analog-probe">
+          <h4>Prueba con datos brutos</h4>
+          <p class="analog-note">Ingresá valores INT en decimal para probar el escalado y sus límites.</p>
+          <div class="analog-controls">
+            <label for="analog-platform">Formato de entrada
+              <select id="analog-platform"><option value="phoenix">Phoenix · IB IL</option><option value="siemens">Siemens · SM 1231</option></select>
+            </label>
+            <label for="analog-case">Caso de prueba
+              <select id="analog-case"><option value="mid">Punto medio</option><option value="b2-fault">Código de fallo de B2</option><option value="p1-zero">P1 en 0 V</option><option value="p1-over">P1 sobre rango nominal</option><option value="custom">Valores propios</option></select>
+            </label>
+            <button type="button" id="analog-copy">Copiar lecturas del tablero</button>
+          </div>
+          <div class="analog-words">
+            <div>
+              <label for="analog-raw-b2">B2 · <code>AI_HumedadRaw</code></label>
+              <input type="number" id="analog-raw-b2" min="-32768" max="32767" step="1" required aria-describedby="analog-check-b2">
+              <p id="analog-check-b2" class="analog-check"></p>
+            </div>
+            <div>
+              <label for="analog-raw-p1">P1 · <code>AI_ConsignaRaw</code></label>
+              <input type="number" id="analog-raw-p1" min="-32768" max="32767" step="1" required aria-describedby="analog-check-p1">
+              <p id="analog-check-p1" class="analog-check"></p>
+            </div>
+          </div>
+          <div class="analog-result" id="analog-result">
+            <p id="analog-verdict" role="status"></p>
+            <dl class="analog-values">
+              <div><dt>Humedad</dt><dd id="analog-humidity">—</dd></div>
+              <div><dt>Consigna</dt><dd id="analog-target">—</dd></div>
+              <div><dt>Umbral de arranque</dt><dd id="analog-threshold">—</dd></div>
+              <div><dt><code>PideInicio</code></dt><dd id="analog-start">—</dd></div>
+              <div><dt><code>PideFin</code></dt><dd id="analog-stop">—</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <p>El FBD acepta de 0 a 30&nbsp;000 en IB IL. El bloque Siemens acepta de 0 a 27&nbsp;648. Una lectura fuera del intervalo pone <code>AnalogicasOK</code> en 0 y bloquea la marcha automática. En P1, 0 V es una lectura válida y fija la consigna mínima del 35 %.</p>
+      <p>Con B2 en corriente, Phoenix identifica un circuito abierto con <code>16#8002</code> en IB IL. Siemens puede devolver <code>16#7FFF</code> tanto por rotura de hilo como por desbordamiento. El diagnóstico del módulo permite distinguir la causa. <a href="https://www.digikey.sg/htmldatasheets/production/3134588/0/0/1/2702072-Datasheet.pdf">Datos de proceso AXL F AI2 AO2 1H</a> · <a href="https://cache.industry.siemens.com/dl/files/302/109977302/att_1307432/v1/s71200_system_manual_en-US.pdf">Manual SIMATIC S7-1200, rangos y diagnóstico del SM 1231</a></p>
+
+      <h3 id="ladder-marcha">Red Ladder equivalente de marcha automática</h3>
+      <figure class="ladder-board" aria-labelledby="ladder-marcha">
+        <figcaption>
+          <p id="ladder-status" role="status">Estado de marcha automática</p>
+          <a href="#fbd-marcha">Ir a los mandos del FBD</a>
+        </figcaption>
+        <div class="ladder-rung" id="ladder-rung">
+          <span class="ladder-rail" aria-hidden="true"></span>
+          <div class="ladder-cell" data-ladder="permit">
+            <code>Permiso<wbr>Auto</code><span class="ladder-symbol" aria-hidden="true"></span><span class="ladder-bit">—</span>
+          </div>
+          <div class="ladder-cell ladder-negated" data-ladder="stop">
+            <code>PideFin</code><span class="ladder-symbol" aria-hidden="true"></span><span class="ladder-bit">—</span>
+          </div>
+          <div class="ladder-branch">
+            <div class="ladder-cell" data-ladder="start">
+              <code>Pide<wbr>Inicio</code><span class="ladder-symbol" aria-hidden="true"></span><span class="ladder-bit">—</span>
+            </div>
+            <div class="ladder-cell" data-ladder="retention">
+              <code>Marcha<wbr>Auto</code><span class="ladder-symbol" aria-hidden="true"></span><span class="ladder-bit">—</span><small>Ciclo anterior</small>
+            </div>
+          </div>
+          <div class="ladder-cell ladder-coil" data-ladder="output">
+            <code>Marcha<wbr>Auto</code><span class="ladder-symbol" aria-hidden="true"></span><span class="ladder-bit">—</span><small>Bobina</small>
+          </div>
+          <span class="ladder-rail" aria-hidden="true"></span>
+        </div>
+        <dl class="ladder-rules">
+          <div><dt>Permiso y parada</dt><dd><code>PermisoAuto</code> habilita la red. El contacto negado de <code>PideFin</code> abre al alcanzar la consigna.</dd></div>
+          <div><dt>Arranque</dt><dd><code>PideInicio</code> cierra cuando la humedad llega a la consigna menos 10 puntos o baja de ese umbral.</dd></div>
+          <div><dt>Retención</dt><dd>La rama inferior conserva la marcha dentro de la banda. La parada o la pérdida de permiso abre el recorrido común.</dd></div>
+        </dl>
+      </figure>
+      <div class="ladder-formulas">
+        <h4>Ecuaciones y condiciones del permiso</h4>
+        <pre class="logic"><code>UmbralParada = consigna escalada
+UmbralArranque = UmbralParada − 10 puntos
+PideInicio = Humedad ≤ UmbralArranque
+PideFin = Humedad ≥ UmbralParada
+
+PermisoAuto = Automático Y NO Manual Y NivelEstableOK
+              Y ProteccionesOK Y AnalogicasOK
+
+MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code></pre>
+        <p><code>MarchaAuto</code> se inicializa en falso. En posición 0, ambas entradas de modo están en 0. Si ambas están en 1, el PLC bloquea la marcha automática y enciende la alarma.</p>
+      </div>
+      <p><a href="Phoenix%20Contact/Riego%20-%20fuente%20IEC.txt">Abrir el programa IEC anotado</a> · <a href="Siemens/Riego_S7_1200.scl">Abrir la implementación Siemens</a></p>
+      <h3 id="proceso-pc-worx">PC Worx</h3>
+      <p>En <strong>RiegoAXC.mwt</strong>, <code>STD_RES</code> está vinculado al AXC 1050 y <code>Riego_V2</code> corre en la tarea cíclica de 10 ms. La estación compiló con <strong>0 errores y 0 avisos</strong>. Las redes FBD de la secuencia base están disponibles en el editor para seguir la lógica de la maqueta.</p>
+      <p>A1 está configurado en formato Inline (IB IL), con AI1 en 4–20 mA, AI2 en 0–10 V y ambas salidas en reserva. En <strong>Asignación de datos de proceso</strong> se verificaron las once direcciones. La puesta en servicio del gabinete requiere comprobar las señales sobre los módulos y el tablero reales.</p>
+      <p><a href="Phoenix%20Contact/Estacion%20AXC%201050/RiegoAXC.mwt">Estación AXC 1050 compilada</a> · <a href="Phoenix%20Contact/Estacion%20AXC%201050/Mapa%20de%20proceso%20Axioline.csv">Mapa de E/S</a> · <a href="Phoenix%20Contact/Estacion%20AXC%201050/Compilacion%20PC%20Worx.txt">Registro de compilación</a></p>
+      <h3>Siemens TIA Portal</h3>
+      <p>Para esta variante de referencia se seleccionó el <strong>SM 1231 AI 4 × 16 bit</strong> (<code>6ES7231-5ND32-0XB0</code>). En la configuración del módulo, B2 usa 4–20 mA y P1 usa el tramo de 0 a 10 V del rango ±10 V. <a href="https://cache.industry.siemens.com/dl/files/302/109977302/att_1307432/v1/s71200_system_manual_en-US.pdf">Manual SIMATIC S7-1200, sección A.11.1</a></p>
+      <p>En un proyecto S7-1200, agregá el archivo <code>.scl</code> a <strong>Fuentes externas</strong> y elegí <strong>Generar bloques a partir de la fuente</strong>. Llamá a <code>FB_Riego</code> una vez por ciclo desde OB1 con su DB de instancia. Vinculá sus siete entradas y cuatro salidas del cuadro con las etiquetas del PLC. El resto de las salidas del FB sirve para observar valores internos. La compilación en TIA Portal y los ensayos en PLCSIM quedan pendientes. <a href="https://support.industry.siemens.com/cs/attachments/109749187/109749187_DIGI_Usecases_TARGET_DOC_V10_en.pdf">Importación de fuentes SCL</a> · <a href="https://cache.industry.siemens.com/dl/files/302/109977302/att_1307432/v1/s71200_system_manual_en-US.pdf">Manual SIMATIC S7-1200</a></p>
+    </section>
+
+    <section id="cableado">
+      <h2>Borneras, componentes y herramientas</h2>
+      <p>Los designadores se repiten en los planos y en esta memoria. Los esquemas toman una bomba trifásica de referencia de 380 V y un mando de 24 V CC. La selección de calibres y del circuito de emergencia depende de la bomba, la red y la evaluación de riesgos del montaje.</p>
+      <div class="wiring-shortcuts" role="group" aria-label="Recorridos de cableado">
+        <button type="button" data-wiring-open>Explorar cableado</button>
+        <button type="button" id="guide-manual-wire" data-wiring-open data-wiring-circuit="kmn1">Mando manual</button>
+        <button type="button" id="guide-humidity-wire" data-wiring-open data-wiring-circuit="ai1" data-wiring-wire="AI1-04">X2.2 → A1</button>
+        <button type="button" id="guide-output-wire" data-wiring-open data-wiring-circuit="do1" data-wiring-wire="DO1-02">X4.1 → KA1</button>
+        <button type="button" data-wiring-open data-wiring-circuit="m1" data-wiring-wire="M1-07">X1.1 → M1</button>
+        <button type="button" id="guide-level-wire" data-wiring-open data-wiring-circuit="kn1" data-wiring-wire="KN1-02">B1 → KN1</button>
+        <button type="button" id="guide-edm-wire" data-wiring-open data-wiring-circuit="edm" data-wiring-wire="EDM-04">KM1 22 → KSR1 S34</button>
+      </div>
+      <h3>Montaje interior y puerta</h3>
+      <div class="panel-gallery">
+        <figure><a href="Imagenes/Tablero-interior.webp"><img src="Imagenes/Tablero-interior.webp" alt="Montaje interior del gabinete con cuatro niveles de rieles y borneras" width="1560" height="1132" loading="lazy"></a><figcaption>Montaje interior del gabinete</figcaption></figure>
+        <figure><a href="Imagenes/Tablero-puerta.webp"><img src="Imagenes/Tablero-puerta.webp" alt="Puerta del gabinete con pilotos, selector y pulsadores" width="1560" height="1132" loading="lazy"></a><figcaption>Puerta con mandos y pilotos</figcaption></figure>
+        <figure><a href="Imagenes/Tablero-PLC.webp"><img src="Imagenes/Tablero-PLC.webp" alt="Vistas frontales de la CPU y los módulos analógico, de entradas digitales y de salidas digitales" width="1560" height="1132" loading="lazy"></a><figcaption>Estación AXC 1050 y Axioline F</figcaption></figure>
+      </div>
+      <ol>
+        <li><strong>Riel de potencia.</strong> Desde QS1, una derivación pasa por QF1, KM1 y RT1 y sale a M1 por X1. Otra alimenta PS1 a través de QF2. El PE se distribuye desde su barra.</li>
+        <li><strong>Riel de mando.</strong> FU24 protege la distribución de 24 V. KP1 mantiene el permiso de protección. KN1 confirma el nivel y habilita los dos ramales de marcha. En Manual actúa KMN1. En Automático actúa KA1 con la orden de A3.</li>
+        <li><strong>Riel de automatización.</strong> A1 convierte humedad y consigna. A2 informa las posiciones de S1, el nivel, KP1 y la realimentación de KM1. A3 devuelve la orden a KA1 y gobierna los pilotos de la puerta.</li>
+        <li><strong>Borneras inferiores.</strong> X1 y PE conectan el motor. X24 distribuye 24 V CC. X2, X3 y X4 agrupan circuitos analógicos, entradas digitales y salidas digitales, respectivamente.</li>
+      </ol>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Borneras y conexionado">
+        <table>
+          <thead><tr><th scope="col">Bornera</th><th scope="col">Conexionado</th><th scope="col">Plano</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">X1.1 a X1.4</th><td>RT1 aguas abajo hacia U1, V1 y W1 de M1. X1.4 une el PE con el motor.</td><td>P-01</td></tr>
+            <tr><th scope="row">X24.1 / X24.2</th><td>+24 V después de FU24 y 0 V de PS1. Distribución a mando, CPU, módulos de E/S y entrada de PS2.</td><td>P-01, C-01, I-01, I-02 y O-01</td></tr>
+            <tr><th scope="row">X2.1 / X2.2</th><td>+24 V al positivo del transmisor B2. El retorno del transmisor va a A1 borne 20 (I1+); A1 borne 30 (I1−) cierra el lazo hacia X24.2.</td><td>I-01</td></tr>
+            <tr><th scope="row">X2.3 / X2.4 / X2.5</th><td>Salida aislada de PS2 ajustada a 10 V para P1. X2.3 lleva +10 V, X2.4 lleva el cursor a A1 borne 01 (U2+) y X2.5 lleva el retorno a A1 borne 11 (U2−).</td><td>I-01</td></tr>
+            <tr><th scope="row">X3.1 a X3.5</th><td>Contactos de S1.A, S1.M, KN1, KP1 y auxiliar de KM1 hacia A2 bornes 00, 01, 02, 03 y 10, en ese orden.</td><td>I-02</td></tr>
+            <tr><th scope="row">X4.1 a X4.4</th><td>A3 bornes 00, 01, 02 y 03 a KA1 y los pilotos H1, H2 y H3. Los retornos de las cargas van a X24.2.</td><td>O-01</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Contactos del selector S1</h3>
+      <p>C-01 Rev. B especifica un selector de levas de tres posiciones mantenidas, <strong>M – 0 – A</strong>, con siete contactos independientes. Cada grupo cierra exclusivamente en su posición. La maqueta muestra la maniobra funcional de KP1. Los pares de la tabla se cotejan con el programa de levas del equipo elegido. <a href="https://flippingbook.krausnaimer.com/KN_Main_Catalog/242/">Programas de conmutación a medida</a></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Matriz de contactos del selector">
+        <table>
+          <thead><tr><th scope="col">Contacto</th><th scope="col">Cierra en</th><th scope="col">Función</th><th scope="col">Plano</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">13–14</th><td>0</td><td>Contacto S1.0 del lazo de inicio vigilado de KSR1</td><td>C-01</td></tr>
+            <tr><th scope="row">23–24</th><td>M</td><td>Habilitación de la retención KMN1</td><td>C-01</td></tr>
+            <tr><th scope="row">33–34</th><td>M</td><td>Ramal manual hacia la bobina de KM1</td><td>C-01</td></tr>
+            <tr><th scope="row">43–44</th><td>A</td><td>Ramal automático hacia la bobina de KM1</td><td>C-01</td></tr>
+            <tr><th scope="row">53–54</th><td>A</td><td>DI1 del PLC por X3.1</td><td>I-02</td></tr>
+            <tr><th scope="row">63–64</th><td>M</td><td>DI2 del PLC por X3.2</td><td>I-02</td></tr>
+            <tr><th scope="row">73–74</th><td>0</td><td>Contacto S1.0b de habilitación de S4.2 para rearmar KP1</td><td>C-01</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Lista de materiales por función</h3>
+      <ul>
+        <li><strong>Potencia.</strong> QS1 secciona la alimentación, QF1 protege la derivación del motor, KM1 acciona M1 y RT1 protege por sobrecarga. QF2 protege la derivación de PS1 y FU24 el ramal de mando de CC.</li>
+        <li><strong>Mando cableado.</strong> S1 selector de levas con siete contactos, S2 marcha, S3 paro y S4 de rearme con dos contactos NO. S0 y KSR1 actúan sobre el permiso de marcha. C-01 detalla el lazo EDM de KM1. KP1 usa cuatro contactos, KN1 usa tres, KMN1 usa dos y KA1 usa uno.</li>
+        <li><strong>Instrumentación.</strong> B1 interruptor de nivel con contacto cerrado con agua suficiente, B2 transmisor de humedad 4–20 mA, P1 potenciómetro lineal, PS1 fuente de 24 V CC, PS2 referencia de 10 V y pilotos H1–H3 de 24 V CC.</li>
+        <li><strong>Controlador de referencia.</strong> AXC 1050 con A1 AXL F AI2 AO2 1H, A2 AXL F DI16/1 1H y A3 AXL F DO16/1 1H.</li>
+        <li><strong>Montaje.</strong> Borneras de paso y PE, carril DIN, canaletas, cableado identificado, punteras, accesorios de identificación y supresión de transitorios en bobinas de CC.</li>
+      </ul>
+      <h3>Herramientas</h3>
+      <ul>
+        <li><strong>PC Worx.</strong> Edita el FBD, configura los módulos y asigna los canales de proceso.</li>
+        <li><strong>AutoCAD Electrical.</strong> Edita potencia, mando, conexionado y disposición del gabinete.</li>
+        <li><strong>CADe_SIMU.</strong> Permite ensayar el mando cableado. <strong>TIA Portal y S7-PLCSIM</strong> se usan para la versión Siemens.</li>
+        <li><strong>Montaje.</strong> Cortacables, pelacables, crimpadora y punteras para preparar conductores. Marcadores para identificar cables, borneras y rieles. Destornillador dinamométrico para ajustar según el fabricante. Instrumental apropiado para comprobar ausencia de tensión, continuidad y señales conforme al procedimiento de trabajo.</li>
+      </ul>
+      <p class="mounting-note">Antes de cerrar el gabinete se verifica el recorrido entre borneras y equipos, se revisa la separación de canaletas y se registran los controles previos a la puesta en servicio. <a href="Seguridad%20del%20tablero.html">Abrir el documento de seguridad</a></p>
+    </section>
+
+    <section id="planos">
+      <h2>Planos y referencias</h2>
+      <p>Para seguir la orden de marcha, buscá <strong>DO1 y X4.1 en O-01</strong>, el contacto de <strong>KA1 y la bobina de KM1 en C-01</strong>, y los polos de <strong>KM1 que alimentan M1 en P-01</strong>. T-01 ubica esos equipos y sus borneras dentro del tablero.</p>
+      <div class="panel-gallery" aria-label="Capturas de los planos eléctricos">
+        <figure><a href="Imagenes/P-01.webp"><img src="Imagenes/P-01.webp" alt="Esquema multifilar de potencia P-01" width="2000" height="1414" loading="lazy"></a><figcaption>P-01 · Potencia <button type="button" data-open-plan="P-01">Ver en tablero</button></figcaption></figure>
+        <figure><a href="Imagenes/C-01.webp"><img src="Imagenes/C-01.webp" alt="Esquema de mando de la bomba C-01" width="2000" height="1414" loading="lazy"></a><figcaption>C-01 · Mando <button type="button" data-open-plan="C-01">Ver en tablero</button></figcaption></figure>
+        <figure><a href="Imagenes/I-01.webp"><img src="Imagenes/I-01.webp" alt="Esquema de entradas analógicas I-01" width="2000" height="1414" loading="lazy"></a><figcaption>I-01 · Analógicas <button type="button" data-open-plan="I-01">Ver en tablero</button></figcaption></figure>
+        <figure><a href="Imagenes/I-02.webp"><img src="Imagenes/I-02.webp" alt="Esquema de entradas digitales I-02" width="2000" height="1414" loading="lazy"></a><figcaption>I-02 · Entradas digitales <button type="button" data-open-plan="I-02">Ver en tablero</button></figcaption></figure>
+        <figure><a href="Imagenes/O-01.webp"><img src="Imagenes/O-01.webp" alt="Esquema de salidas digitales O-01" width="2000" height="1414" loading="lazy"></a><figcaption>O-01 · Salidas digitales <button type="button" data-open-plan="O-01">Ver en tablero</button></figcaption></figure>
+        <figure><a href="Imagenes/T-01.webp"><img src="Imagenes/T-01.webp" alt="Plano de disposición interior y puerta T-01" width="2000" height="1414" loading="lazy"></a><figcaption>T-01 · Disposición <button type="button" data-open-plan="T-01">Ver en tablero</button></figcaption></figure>
+      </div>
+      <h3>Archivos DWG</h3>
+      <ul>
+        <li><a href="AutoCAD%20Electrical/P-01.dwg">P-01 · Potencia</a>. Alimentación y protección del motor de la bomba, contactor KM1 y conexión del motor.</li>
+        <li><a href="AutoCAD%20Electrical/C-01.dwg">C-01 · Mando</a>. Selector, marcha y parada manual, habilitación por nivel, protecciones y orden automática.</li>
+        <li><a href="AutoCAD%20Electrical/I-01.dwg">I-01 · Entradas analógicas</a>. Transmisor de humedad y potenciómetro.</li>
+        <li><a href="AutoCAD%20Electrical/I-02.dwg">I-02 · Entradas digitales</a>. Selector, nivel, protección y auxiliar de KM1.</li>
+        <li><a href="AutoCAD%20Electrical/O-01.dwg">O-01 · Salidas digitales</a>. Orden de marcha automática y tres pilotos.</li>
+        <li><a href="AutoCAD%20Electrical/T-01.dwg">T-01 · Tablero</a>. Disposición de componentes, borneras y mandos de puerta.</li>
+      </ul>
+      <p>El diseño toma como referencia el AXC 1050 y el módulo analógico AXL F AI2 AO2 1H de la cámara. El módulo admite los rangos de entrada de 4–20 mA y 0–10 V elegidos para este caso. <a href="https://www.phoenixcontact.com/de/products/2700988">AXC 1050</a> · <a href="https://www.phoenixcontact.com/en-us/products/io-component-axl-f-ai2-ao2-1h-2702072">Ficha del módulo analógico</a></p>
+      <p>La base documental es el informe técnico de la cámara frigorífica de 2026. Las condiciones de la cámara se adaptaron al riego con una bomba y un depósito.</p>
+    </section>
+
+    <section id="ensayos">
+      <h2>Ensayos del riego</h2>
+      <div class="rule" id="normativa-y-pruebas">
+        <strong>Normativa y FAT/SAT</strong>
+        <p>IEC 60204-1 orienta el diseño del equipamiento eléctrico. AEA 90364 y el Decreto 351/79 se incluyen como referencias para la instalación y la seguridad eléctrica. El HTML reúne comprobaciones simuladas. Queda pendiente medir en el tablero físico la parada, el rearme vigilado y la continuidad de PE.</p>
+        <a href="Seguridad%20del%20tablero.html" target="_blank" rel="noopener">Abrir documento de seguridad y protocolo FAT/SAT</a>
+      </div>
+      <div class="test-bench" id="ensayo-guiado" hidden>
+        <h3>Ensayos automáticos en el HTML</h3>
+        <p>Elegí un caso para mover los mandos del simulador y comparar cada paso con el resultado esperado.</p>
+        <div class="test-controls">
+          <label for="test-scenario">Escenario
+            <select id="test-scenario">
+              <option value="hysteresis">Histéresis a 55 %</option>
+              <option value="water">Falta y retorno de agua</option>
+              <option value="emergency">Emergencia y rearme</option>
+              <option value="analog">Fallo de la consigna P1</option>
+              <option value="manual">Marcha y parada manual</option>
+              <option value="feedback">Fallo del auxiliar de KM1</option>
+            </select>
+          </label>
+          <button id="test-run" type="button">Ejecutar ensayo</button>
+          <button id="test-export-report" type="button" style="display:none; font-weight:600;">Imprimir registro de simulación</button>
+          <a href="#panel-visual">Ver el tablero</a>
+          <a href="#registro-maniobras">Ver cronograma</a>
+        </div>
+        <p id="test-status" class="test-status" role="status">Cada ensayo prepara los mandos y deja el simulador en el estado final.</p>
+        <ol id="test-results" class="test-results" hidden></ol>
+      </div>
+      <div class="chronogram" id="registro-maniobras" hidden>
+        <div class="chronogram-head">
+          <div>
+            <h3>Cronograma de señales</h3>
+            <p id="chrono-status" role="status">Iniciá un registro o ejecutá un ensayo guiado.</p>
+          </div>
+          <div class="chronogram-actions">
+            <button id="chrono-record" type="button">Iniciar registro</button>
+            <a href="#simulador">Ir a los mandos</a>
+          </div>
+        </div>
+        <div id="chrono-results" hidden>
+          <canvas id="chrono-plot" role="img" aria-label="Cronograma de KP1, DI3, TON.Q, DO1, KM1 y DI5. Elegí un momento para consultar los valores de las seis señales."></canvas>
+          <div class="chronogram-readout">
+            <label for="chrono-moment">Momento del registro
+              <input id="chrono-moment" type="range" min="0" max="0" value="0">
+            </label>
+            <button id="chrono-latest" type="button">Último cambio</button>
+            <div>
+              <p id="chrono-event" class="chrono-event"></p>
+              <ul id="chrono-bits" class="chronogram-bits" aria-label="Estados en el momento seleccionado"></ul>
+            </div>
+            <button id="chrono-save" type="button">Guardar cronograma PNG</button>
+          </div>
+          <p id="chrono-level-delay" class="chronogram-delay" hidden></p>
+        </div>
+      </div>
+      <h3>Resultados esperados</h3>
+      <p>Para las pruebas de umbral se usa una consigna de 55 %. En el AXC equivale a <code>AI_ConsignaRaw = 15000</code>. Los valores brutos de humedad para 45 %, 50 % y 55 % son <code>13500</code>, <code>15000</code> y <code>16500</code>. Cada ensayo de Automático parte con señales válidas, nivel estable y protecciones habilitadas, salvo donde se indique un cambio.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Casos de prueba">
+        <table>
+          <thead>
+            <tr><th scope="col">Caso</th><th scope="col">Acción de prueba</th><th scope="col">Resultado esperado</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Banda con bomba parada</th><td>Entrar a Automático con 50 %.</td><td>La orden permanece desactivada.</td></tr>
+            <tr><th scope="row">Arranque</th><td>Bajar de 50 % a 45 %.</td><td>La orden se activa al alcanzar el umbral.</td></tr>
+            <tr><th scope="row">Retención</th><td>Subir de 45 % a 50 % con la bomba en marcha.</td><td>La orden sigue activada.</td></tr>
+            <tr><th scope="row">Parada</th><td>Subir a 55 %.</td><td>La orden se desactiva al alcanzar la consigna.</td></tr>
+            <tr><th scope="row">Falta de agua</th><td>Quitar la señal de nivel durante la marcha.</td><td>La orden cae. Se encienden H3 y el piloto ámbar de falta de agua del simulador.</td></tr>
+            <tr><th scope="row">Recuperación de nivel</th><td>Restituir el nivel con el suelo al 50 %. Después, bajar a 45 %.</td><td>Al validar el nivel, la orden espera el umbral de arranque.</td></tr>
+            <tr><th scope="row">Fallo de señal</th><td>Marcar inválida la humedad o la consigna mientras riega.</td><td>La orden cae y se enciende la alarma en Automático.</td></tr>
+            <tr><th scope="row">Conflicto del selector</th><td>Activar DI1 y DI2 simultáneas en Fallos de señal.</td><td>El PLC inhibe DO1 y activa DO4. El ensayo simula el fallo de las dos entradas del PLC.</td></tr>
+            <tr><th scope="row">Parada por protección</th><td>Quitar el permiso de protección durante la marcha.</td><td>El mando interrumpe la marcha y el PLC indica alarma.</td></tr>
+            <tr><th scope="row">Inicio vigilado</th><td>Accionar y liberar S0. Con S1 en 0, abrir EDM e intentar el rearme. Restablecer EDM.</td><td>Con EDM abierto, KSR1 permanece deshabilitado. Al restablecerlo, el primer pulso de S4 habilita KSR1 y el segundo rearma KP1.</td></tr>
+            <tr><th scope="row">Selector y señalización</th><td>Pasar a 0 durante el riego. Luego seleccionar Manual y simular el auxiliar de KM1.</td><td>La orden automática queda desactivada. El piloto de marcha sigue al auxiliar.</td></tr>
+            <tr><th scope="row">Realimentación de KM1</th><td>Forzar DI5 abierta durante la marcha o cerrada después de una parada.</td><td>El HTML avisa de la discrepancia. H1 sigue a DI5 y DO4 conserva la lógica de alarma del FBD.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Una comprobación independiente de las conexiones del FBD verificó 2240 combinaciones de entradas y estados de memoria, más la secuencia de retorno de nivel. El simulador HTML permite repetir los casos del cuadro y observar qué bloque cambia en cada paso.</p>
+      <h3 id="capturas">Capturas y resultados</h3>
+      <div class="project-captures">
+        <a data-project-capture href="Verificacion/Evidencia%20del%20simulador/01%20-%20Arranque%20a%2045%20y%20cableado%20de%20KA1.png"><img src="Verificacion/Evidencia%20del%20simulador/01%20-%20Arranque%20a%2045%20y%20cableado%20de%20KA1.png" alt="" loading="lazy"><span>Arranque a 45 % y conductor X4.1 → KA1</span></a>
+        <a data-project-capture href="Verificacion/Evidencia%20del%20simulador/02%20-%20Retencion%20RS%20a%2050.png"><img src="Verificacion/Evidencia%20del%20simulador/02%20-%20Retencion%20RS%20a%2050.png" alt="" loading="lazy"><span>Retención a 50 % en el bloque RS</span></a>
+        <a data-project-capture href="Verificacion/Evidencia%20del%20simulador/03%20-%20Corte%20por%20falta%20de%20agua.png"><img src="Verificacion/Evidencia%20del%20simulador/03%20-%20Corte%20por%20falta%20de%20agua.png" alt="" loading="lazy"><span>Corte por nivel mínimo y piloto ámbar</span></a>
+      </div>
+      <p><a href="Verificacion/Evidencia%20del%20simulador/Resultados%20observados%20del%20simulador.csv">25 resultados observados del simulador</a></p>
+      <h3>Ensayos de mando en CADe_SIMU</h3>
+      <p>Abrí la lámina del modo elegido, iniciá la simulación y cerrá QF1 y QF2. Las prácticas usan 24 Vca del transformador virtual. El plano C-01 Rev. B desarrolla el mando a 24 Vcc e incluye KSR1 y EDM.</p>
+      <ul>
+        <li><strong>Manual.</strong> Hacé un clic en S2 para pulsar y otro para soltar. KM1 queda retenido por su auxiliar 13–14 y H1 sigue encendido por el auxiliar 23–24. Hacé la misma maniobra en S3 para detener la bomba y devolver el mando a reposo.</li>
+        <li><strong>Automático.</strong> Conmutá DO1 para aplicar la orden del PLC. Abrí B1 para simular falta de agua y observá cómo caen KM1 y H1. Quitá DO1 antes de volver a cerrar B1. La orden DO1 de esta práctica queda en la posición que elijas.</li>
+      </ul>
+      <div class="project-captures">
+        <a data-project-capture href="Verificacion/Evidencia%20del%20simulador/04%20-%20CADe%20manual%20con%20KM1%20retenido.jpg"><img src="Verificacion/Evidencia%20del%20simulador/04%20-%20CADe%20manual%20con%20KM1%20retenido.jpg" alt="" loading="lazy"><span>Retención manual en CADe_SIMU</span></a>
+        <a data-project-capture href="Verificacion/Evidencia%20del%20simulador/05%20-%20CADe%20automatico%20con%20B1%20abierto.jpg"><img src="Verificacion/Evidencia%20del%20simulador/05%20-%20CADe%20automatico%20con%20B1%20abierto.jpg" alt="" loading="lazy"><span>Corte por B1 en CADe_SIMU</span></a>
+      </div>
+    </section>
+
+    <section id="archivos">
+      <h2>Archivos del proyecto</h2>
+      <p><a href="Riego-automatico-completo.zip" download>Descargar el proyecto completo en ZIP</a></p>
+      <div class="downloads">
+        <div class="download-group">
+          <h3>Phoenix Contact · PC Worx</h3>
+          <p>Estación AXC 1050 compilada. Incluye las redes FBD y ejecuta Riego V2 en una tarea de 10 ms. Abrí el MWT junto a su carpeta <code>RiegoAXC</code>.</p>
+          <ul><li><a href="Phoenix%20Contact/Estacion%20AXC%201050/RiegoAXC.mwt">Estación AXC 1050 · MWT</a></li><li><a href="Phoenix%20Contact/Estacion%20AXC%201050/Mapa%20de%20proceso%20Axioline.csv">Mapa verificado de las 11 E/S</a></li><li><a href="Phoenix%20Contact/Estacion%20AXC%201050/Compilacion%20PC%20Worx.txt">Resultado de compilación</a></li><li><a href="Phoenix%20Contact/Riego.mwt">Proyecto original en FBD · MWT</a></li><li><a href="Phoenix%20Contact/Riego_PLCopen.xml">Redes FBD · PLCopen XML</a></li><li><a href="Phoenix%20Contact/Guia_Vinculacion_AXC1050_PCWorx.md">Guía de vinculación</a></li><li><a href="Phoenix%20Contact/Riego_PCWorx_Mejorado.txt">Riego V2 · Texto estructurado</a></li><li><a href="Phoenix%20Contact/Estacion%20AXC%201050%20preliminar/Riego_V2_PLCopen.xml">Riego V2 · PLCopen XML</a></li></ul>
+        </div>
+        <div class="download-group">
+          <h3>Siemens · TIA Portal</h3>
+          <p>Versión base y V2 con supervisión de KM1 y memoria de alarma. La compilación en TIA Portal y los ensayos en PLCSIM quedan pendientes.</p>
+          <ul><li><a href="Siemens/Riego_S7_1200.scl">Versión base · SCL</a></li><li><a href="Siemens/Riego_S7_1200_Mejorado.scl">FB_Riego_V2 · SCL</a></li><li><a href="Siemens/Guia_TIA_Portal.md">Guía de TIA Portal y pruebas</a></li></ul>
+        </div>
+        <div class="download-group">
+          <h3>AutoCAD Electrical</h3>
+          <p>El WDP incluye la carátula 00-PORTADA y las seis láminas. C-01 incorpora el detalle EDM. El índice del PDF abre cada plano.</p>
+          <ul><li><a href="AutoCAD%20Electrical/Riego%20automatico.wdp">Proyecto eléctrico · WDP</a></li><li><a href="AutoCAD%20Electrical/Planos%20de%20riego.pdf">Carátula y seis planos · PDF</a></li><li><a href="AutoCAD%20Electrical/Modificacion_Plano_C01_Seguridad_EDM.md">Tabla de bornes de C-01</a></li></ul>
+        </div>
+        <div class="download-group">
+          <h3>CADe_SIMU</h3>
+          <p>Prácticas nativas de mando manual y automático, verificadas con KM1, H1 y corte por nivel B1.</p>
+          <ul><li><a href="CADe_SIMU/Riego%20-%20Manual.cad">Mando manual · CAD</a></li><li><a href="CADe_SIMU/Riego%20-%20Automatico.cad">Mando automático · CAD</a></li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog class="project-capture-dialog" id="project-capture-dialog" aria-labelledby="project-capture-title">
+    <header>
+      <h2 id="project-capture-title"></h2>
+      <form method="dialog"><button type="submit">Cerrar captura</button></form>
+    </header>
+    <img id="project-capture-image" alt="">
+  </dialog>
+  <aside id="practice-player" class="practice-player" aria-label="Controles de la práctica" hidden>
+    <div class="practice-player-status">
+      <div role="status">
+        <strong id="practice-player-title"></strong>
+        <span id="practice-player-state"></span>
+      </div>
+      <span class="practice-player-clock" id="practice-player-clock" aria-hidden="true" hidden></span>
+    </div>
+    <dl class="practice-player-signals" aria-label="Señales actuales del riego">
+      <div><dt><button type="button" data-plan-channel="ai1" aria-label="Abrir B2 en el plano de entradas analógicas" title="B2 · Plano I-01">B2</button></dt><dd id="practice-signal-b2">—</dd></div>
+      <div><dt><button type="button" data-plan-channel="di3" aria-label="Abrir DI3 en el plano de entradas digitales" title="DI3 · Plano I-02">DI3</button></dt><dd id="practice-signal-di3">—</dd></div>
+      <div><dt title="Nivel confirmado por el temporizador">TON.Q</dt><dd id="practice-signal-ton">—</dd></div>
+      <div><dt><button type="button" data-plan-channel="di4" aria-label="Abrir DI4 en el plano de entradas digitales" title="DI4 · Plano I-02">DI4</button></dt><dd id="practice-signal-di4">—</dd></div>
+      <div><dt><button type="button" data-plan-channel="do1" aria-label="Abrir DO1 en el plano de salidas digitales" title="DO1 · Plano O-01">DO1</button></dt><dd id="practice-signal-do1">—</dd></div>
+      <div><dt title="Contactor de la bomba">KM1</dt><dd id="practice-signal-km1">—</dd></div>
+    </dl>
+    <div class="practice-player-controls">
+      <div class="practice-player-links" role="group" aria-label="Vistas del simulador">
+        <a href="#practicas">Prácticas</a>
+        <a id="guide-fbd" href="#fbd-marcha" aria-label="Ver red FBD de marcha">FBD</a>
+        <button type="button" data-open-plan="C-01" aria-label="Ver plano de mando C-01">C-01</button>
+        <button type="button" data-open-plan="P-01" aria-label="Ver plano de potencia P-01">P-01</button>
+      </div>
+      <label class="practice-player-timing" for="practice-player-observe"><span>Observación</span><select id="practice-player-observe" aria-label="Tiempo de observación"></select></label>
+      <div class="practice-player-transport" role="group" aria-label="Controles de reproducción">
+        <button type="button" id="practice-player-pause">Pausar</button>
+        <button type="button" id="practice-player-next" aria-disabled="true">Siguiente paso</button>
+        <button type="button" id="practice-player-stop">Detener bucle</button>
+      </div>
+    </div>
+    <div id="practice-presenter" class="practice-presenter" hidden>
+      <p id="practice-presenter-note"></p>
+      <button type="button" id="practice-presenter-view"></button>
+    </div>
+  </aside>
+  <script src="Imagenes/opciones-visibles.js"></script>
+  <script src="Imagenes/fotos-componentes.js"></script>
+  <script src="Imagenes/planos-captura.js"></script>
+  <script src="Imagenes/mandos.js"></script>
+  <script src="Imagenes/cableado-tablero.js"></script>
+  <script src="Imagenes/tablero.js"></script>
+  <script src="Imagenes/cableado.js"></script>
+  <script src="Imagenes/diagnostico.js"></script>
+  <script src="Imagenes/tendencias.js"></script>
+  <script src="Imagenes/campo.js"></script>
+  <script src="Imagenes/practicas-campo.js"></script>
+  <script src="Imagenes/cronograma.js"></script>
+  <script src="Imagenes/analogicas.js"></script>
+  <script src="Imagenes/ensayos.js"></script>
+  <script defer src="Imagenes/capturas.js"></script>
+  <script>
+    const control = id => document.getElementById(id);
+    const levelValidationMs = 1500;
+    const state = { auto: false, manual: false, armed: false, safetyRelay: false, emergency: false, levelSince: performance.now() };
+    let observationSince = null;
+    const modeInput = control("mode");
+    const resetButton = control("reset");
+    const fbdMode = control("fbd-mode");
+    const fbdReset = control("fbd-rearm");
+    fbdMode.append(...Array.from(modeInput.options,option=>option.cloneNode(true)));
+    fbdMode.addEventListener("input",()=>{
+      window.riegoOpciones.set(modeInput,fbdMode.value);
+      modeInput.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+    fbdReset.addEventListener("click",()=>resetButton.click());
+    const fbdSignals = Array.from(document.querySelectorAll("[data-fbd-signal]"), element => ({
+      element, signal: element.dataset.fbdSignal, bit: element.querySelector(".fbd-bit")
+    }));
+    const ladderRung = control("ladder-rung");
+    const ladderBranch = ladderRung.querySelector(".ladder-branch");
+    const ladderCells = Array.from(ladderRung.querySelectorAll("[data-ladder]"),element=>({
+      element, signal:element.dataset.ladder, bit:element.querySelector(".ladder-bit")
+    }));
+    const ladderStatus = control("ladder-status");
+    const analogControls = ["humidity", "setpoint"].map(id => {
+      const source = control(id);
+      const mirror = control("fbd-adjust-" + id);
+      mirror.min = source.min;
+      mirror.max = source.max;
+      mirror.step = source.step;
+      mirror.addEventListener("input", () => {
+        source.value = mirror.value;
+        source.dispatchEvent(new Event("input"));
+      });
+      return {source, mirror, readout: control(mirror.id + "-value")};
+    });
+    const lamp = (id, active) => {
+      const indicator = control(id);
+      indicator.classList.toggle("active", active);
+      const label = indicator.querySelector("strong");
+      const status = active ? "Encendido" : "Apagado";
+      if (label.textContent !== status) label.textContent = status;
+    };
+    function levelClock(now,hasWater) {
+      const elapsed = hasWater ? Math.min(levelValidationMs,Math.max(0,(observationSince ?? now)-state.levelSince)) : 0;
+      return {now, elapsed, preset:levelValidationMs, paused:observationSince!==null};
+    }
+    function renderLadder({permit,stop,start,previous,output}) {
+      const branchFeed = permit && !stop;
+      const signals = {
+        permit:[true,permit,permit],
+        stop:[permit,branchFeed,stop],
+        start:[branchFeed,branchFeed && start,start],
+        retention:[branchFeed,branchFeed && previous,previous],
+        output:[output,output,output]
+      };
+      for (const {element,signal,bit} of ladderCells) {
+        const [upstream,downstream,value] = signals[signal];
+        element.dataset.in = String(upstream);
+        element.dataset.out = String(downstream);
+        element.dataset.value = String(Number(value));
+        if (bit.textContent!==element.dataset.value) bit.textContent = element.dataset.value;
+      }
+      ladderBranch.dataset.feed = String(branchFeed);
+      ladderBranch.dataset.return = String(output);
+      const message = !permit ? "Marcha automática inhibida" : stop ? "Parada por consigna"
+        : start ? "Marcha por demanda" : previous ? "Marcha retenida" : "En espera de demanda";
+      if (ladderStatus.textContent!==message) ladderStatus.textContent = message;
+      ladderStatus.dataset.state = output ? "active" : !permit || stop ? "blocked" : "waiting";
+    }
+    function render() {
+      const now = performance.now();
+      const mode = modeInput.value;
+      const humidity = Number(control("humidity").value);
+      const setpoint = Number(control("setpoint").value);
+      const hasWater = control("level").checked;
+      const thermalOK = control("protection").checked;
+      const edmFault = control("edm-open").checked;
+      const humidityOK = control("analog").checked;
+      const consignaOK = control("consigna-ok").checked;
+      const analogOK = humidityOK && consignaOK;
+      const conflict = control("mode-conflict").checked;
+      const feedbackMode = control("km1-feedback").value;
+      const autoInput = mode === "auto" || conflict;
+      const manualInput = mode === "manual" || conflict;
+      const levelTiming = levelClock(now,hasWater);
+      const levelOK = hasWater && levelTiming.elapsed >= levelTiming.preset;
+      const startBelow = setpoint - 10;
+
+      if (state.emergency) state.safetyRelay = false;
+      if (!thermalOK || !state.safetyRelay) state.armed = false;
+      if (mode !== "manual" || !hasWater || !state.armed) state.manual = false;
+      const autoPermit = autoInput && !manualInput && state.armed && levelOK && analogOK;
+      const requestStart = analogOK && humidity <= startBelow;
+      const requestStop = analogOK && humidity >= setpoint;
+      const setAuto = autoPermit && requestStart;
+      const resetAuto = !autoPermit || requestStop;
+      const previousAuto = state.auto;
+      state.auto = !resetAuto && (setAuto || previousAuto);
+      const contactor = state.armed && hasWater && (state.manual || state.auto);
+      const edmClosed = !contactor && !edmFault;
+      const feedback = feedbackMode === "follow" ? contactor : feedbackMode === "closed";
+      const discrepancy = contactor !== feedback;
+      const alarm = !hasWater || !state.armed || conflict || (autoInput && !analogOK);
+      const inputs = [autoInput, manualInput, hasWater, state.armed, feedback];
+      const outputs = [state.auto, feedback, !feedback && !alarm, alarm];
+
+      control("humidity-value").textContent = humidity + " %";
+      control("setpoint-value").textContent = setpoint + " %";
+      for (const {source, mirror, readout} of analogControls) {
+        mirror.value = source.value;
+        readout.textContent = source.value + " %";
+      }
+      control("lower").textContent = startBelow + " %";
+      control("upper").textContent = setpoint + " %";
+      const band = control("humidity-band");
+      band.style.setProperty("--lower", startBelow + "%");
+      band.style.setProperty("--upper", setpoint + "%");
+      band.style.setProperty("--needle", humidity + "%");
+      band.dataset.valid = String(analogOK);
+      band.setAttribute("aria-label", analogOK
+        ? `Humedad ${humidity} %, arranque ${startBelow} %, parada ${setpoint} %`
+        : "Banda de humedad sin señales analógicas válidas");
+      control("level-indication").textContent = levelOK ? "Suficiente" : hasWater ? "Confirmando 1,5 s" : "Bajo";
+      control("auto-indication").textContent = state.auto ? "Activada" : "Desactivada";
+      control("feedback-indication").textContent = feedback ? "1 · Cerrado" : "0 · Abierto";
+      const resetLabel = state.safetyRelay ? "Rearmar KP1 con S4" : "Habilitar KSR1 con S4";
+      resetButton.disabled = mode !== "off" || state.emergency || state.armed
+        || (state.safetyRelay ? !thermalOK : !edmClosed);
+      resetButton.textContent = resetLabel;
+      window.riegoOpciones.set(fbdMode,mode);
+      fbdReset.disabled = resetButton.disabled;
+      fbdReset.textContent = resetLabel;
+      control("start").disabled = mode !== "manual" || !state.armed || !hasWater || state.manual;
+      control("stop").disabled = !state.manual;
+      control("emergency").textContent = state.emergency ? "Liberar S0" : "Accionar S0";
+      control("emergency").setAttribute("aria-pressed", String(state.emergency));
+      lamp("h1", outputs[1]);
+      lamp("h2", outputs[2]);
+      lamp("h3", outputs[3]);
+      lamp("low-water-lamp", !hasWater);
+      const message = state.emergency ? "S0 accionado. KSR1 y KP1 abiertos."
+        : !state.safetyRelay && edmFault ? "EDM abierto. El contacto espejo de KM1 impide habilitar KSR1."
+        : !state.safetyRelay ? "KSR1 sin habilitar. Poné S1 en 0 y pulsá S4 para habilitarlo."
+        : !thermalOK ? "Protección abierta. KM1 desactivado."
+        : !state.armed ? "KP1 sin rearme. Seleccioná 0 y pulsá S4."
+        : !hasWater ? "Falta de agua. KM1 desactivado."
+        : conflict ? "El PLC detecta DI1 y DI2 activas. Orden automática inhibida."
+        : mode === "auto" && !analogOK ? "Fallo analógico. Orden automática inhibida."
+        : mode === "auto" && !levelOK ? "Esperando la confirmación de nivel."
+        : discrepancy ? (contactor ? "KM1 con mando. DI5 no confirma el cierre." : "KM1 sin mando. DI5 sigue indicando cierre.")
+        : contactor ? "KM1 activado. Bomba en marcha."
+        : mode === "off" ? "Selector en 0. Bomba detenida."
+        : "Bomba detenida.";
+      const status = control("sim-status");
+      if (status.textContent !== message) status.textContent = message;
+      status.dataset.severity = alarm || discrepancy ? "atencion" : contactor ? "marcha" : "reposo";
+      const bit = (id, value) => {
+        control(id).textContent = value ? "1 · Activo" : "0 · Inactivo";
+        control(id).classList.toggle("in-use", value);
+      };
+      inputs.forEach((value, index) => bit("io-di" + (index + 1), value));
+      outputs.forEach((value, index) => bit("io-do" + (index + 1), value));
+      const format = new Intl.NumberFormat("es-AR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      const milliamp = format.format(4 + humidity * 16 / 100) + " mA";
+      const volts = format.format((setpoint - 35) / 4) + " V";
+      control("io-ai1").textContent = humidityOK ? milliamp + " · " + humidity * 300 + " bruto" : "Fallo simulado";
+      control("io-ai1").classList.toggle("invalid", !humidityOK);
+      control("io-ai2").textContent = consignaOK ? volts + " · " + (setpoint - 35) * 750 + " bruto" : "Fallo simulado";
+      control("io-ai2").classList.toggle("invalid", !consignaOK);
+      bit("fbd-analog", analogOK);
+      control("fbd-humidity").textContent = (analogOK ? humidity : 0) + " %";
+      control("fbd-target").textContent = (analogOK ? setpoint : 0) + " %";
+      bit("fbd-ton", levelOK);
+      bit("fbd-start", requestStart);
+      bit("fbd-stop", requestStop);
+      bit("fbd-permit", autoPermit);
+      bit("fbd-set", setAuto);
+      bit("fbd-reset", resetAuto);
+      bit("fbd-output", state.auto);
+      outputs.forEach((value, index) => bit("fbd-do" + (index + 1), value));
+      const fbdValues = {
+        permit: autoPermit, permissionMissing: !autoPermit, start: requestStart, stop: requestStop,
+        set: setAuto, reset: resetAuto, march: state.auto, auto: autoInput, noManual: !manualInput,
+        level: levelOK, armed: state.armed, analog: analogOK
+      };
+      for (const {element, signal, bit} of fbdSignals) {
+        const value = String(Number(fbdValues[signal]));
+        element.dataset.bit = value;
+        if (bit) bit.textContent = value;
+      }
+      let fbdMessage;
+      if (autoPermit) {
+        fbdMessage = requestStop ? "Humedad en la consigna o por encima. RESET1 borra la orden."
+          : setAuto ? "Humedad en el umbral de arranque o por debajo. SET activa la orden."
+          : state.auto ? "Dentro de la banda, SET y RESET1 están en 0. RS conserva la orden anterior."
+          : "Dentro de la banda, SET y RESET1 están en 0. RS conserva la parada anterior.";
+      } else if (state.emergency) {
+        fbdMessage = "S0 accionado. Liberá S0 desde los mandos y rearmá con S1 en 0.";
+      } else if (!state.safetyRelay) {
+        fbdMessage = edmFault ? "DI4 en 0. El contacto espejo abierto impide habilitar KSR1."
+          : "DI4 en 0. En posición 0, habilitá KSR1 y después rearmá KP1 con S4.";
+      } else if (!thermalOK) {
+        fbdMessage = "RT1 abierto. Restablecé la protección desde los mandos y rearmá con S1 en 0.";
+      } else if (!state.armed) {
+        fbdMessage = mode === "off" ? "DI4 en 0. Pulsá Rearmar S4 y elegí Automático."
+          : "DI4 en 0. Poné S1 en 0, pulsá Rearmar S4 y volvé a Automático.";
+      } else if (conflict) {
+        fbdMessage = "Conflicto de selector. Revisá DI1 y DI2 en Otros fallos de señal.";
+      } else if (mode !== "auto") {
+        fbdMessage = "Elegí Automático en S1 para habilitar la red de marcha.";
+      } else if (!hasWater) {
+        fbdMessage = "B1 abierto. Restituí el nivel del depósito para recuperar el permiso.";
+      } else if (!levelOK) {
+        fbdMessage = "B1 cerrado. Esperá la confirmación de nivel del TON.";
+      } else {
+        fbdMessage = "Entradas analógicas inválidas. Revisá las señales de B2 y P1.";
+      }
+      const fbdStatus = control("fbd-march-state");
+      if (fbdStatus.textContent!==fbdMessage) fbdStatus.textContent = fbdMessage;
+      fbdStatus.dataset.state = !autoPermit ? "inhibido" : state.auto ? "marcha" : "reposo";
+      renderLadder({permit:autoPermit,stop:requestStop,start:requestStart,previous:previousAuto,output:state.auto});
+      control("trace-field").textContent = (humidityOK ? milliamp : "Fallo B2") + " / " + (consignaOK ? volts : "Fallo P1");
+      control("trace-fbd").textContent = (autoPermit ? "Habilitado" : "Inhibido") + " · RS " + Number(state.auto);
+      control("trace-relay").textContent = state.auto ? "KA1 activo" : state.manual ? "KMN1 activo" : "Sin orden de marcha";
+      control("trace-power").textContent = discrepancy
+        ? (contactor ? "KM1 con mando · DI5 en 0" : "KM1 sin mando · DI5 en 1")
+        : (contactor ? "KM1 cerrado · M1 en marcha" : "KM1 abierto · M1 detenido");
+      document.dispatchEvent(new CustomEvent("riego:update", {detail:{
+        now, mode, humidity, setpoint, analogOK, humidityOK, consignaOK, milliamp, volts, inputs, outputs, contactor, feedback, alarm, stopped: outputs[2],
+        armed: state.armed, water: hasWater, levelOK, levelTiming, autoPermit, requestStart, requestStop, manual: state.manual, automatic: state.auto,
+        protection: thermalOK, emergency: state.emergency, emergencyOK: state.safetyRelay,
+        edmFault, edmClosed
+      }}));
+    }
+    for (const id of ["mode", "humidity", "setpoint", "protection", "analog", "consigna-ok", "mode-conflict", "km1-feedback", "edm-open"]) {
+      control(id).addEventListener("input", render);
+    }
+    function completeLevelValidation() {
+      if (observationSince!==null) return;
+      const remaining = levelValidationMs - (performance.now() - state.levelSince);
+      if (remaining > 0) {
+        levelTimer = setTimeout(completeLevelValidation, Math.ceil(remaining));
+        return;
+      }
+      render();
+    }
+    let levelTimer = setTimeout(completeLevelValidation, levelValidationMs);
+    control("level").addEventListener("input", () => {
+      state.levelSince = observationSince ?? performance.now();
+      clearTimeout(levelTimer);
+      if (control("level").checked && observationSince===null) levelTimer = setTimeout(completeLevelValidation, levelValidationMs);
+      render();
+    });
+    document.addEventListener("riego:pausa-observacion",({detail:paused})=>{
+      if (paused === (observationSince!==null)) return;
+      const now = performance.now();
+      if (paused) {
+        observationSince = now;
+        clearTimeout(levelTimer);
+      } else {
+        state.levelSince += now-observationSince;
+        observationSince = null;
+      }
+      const hasWater = control("level").checked;
+      document.dispatchEvent(new CustomEvent("riego:reloj-nivel",{detail:levelClock(now,hasWater)}));
+      if (!paused && hasWater) completeLevelValidation();
+    });
+    resetButton.addEventListener("click", () => {
+      if (state.safetyRelay) state.armed = true;
+      else state.safetyRelay = true;
+      render();
+    });
+    control("start").addEventListener("click", () => { state.manual = true; render(); });
+    control("stop").addEventListener("click", () => { state.manual = false; render(); });
+    control("emergency").addEventListener("click", () => { state.emergency = !state.emergency; render(); });
+    render();
+  </script>
+</body>
+</html>

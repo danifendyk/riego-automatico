@@ -1,0 +1,154 @@
+(*
+T: PROGRAM Main
+FW: NO
+CI#: 35
+QSL: 24
+QVE: 24
+QVPC: 24
+QPar: 0
+QFBI: 2
+*)
+@V 1 6 0
+Humedad	1	VAR	@TYP:10
+		     
+
+;
+
+@V 1 7 0
+Consigna	2	VAR	@TYP:10
+		     
+
+;
+
+@V 1 8 0
+UmbralArranque	3	VAR	@TYP:10
+		     
+
+;
+
+@V 1 9 0
+AnalogicasOK	4	VAR	@TYP:1
+		     
+
+;
+
+@V 1 10 0
+ConflictoModo	5	VAR	@TYP:1
+		     
+
+;
+
+@V 1 11 0
+NivelEstableOK	6	VAR	@TYP:1
+		     
+
+;
+
+@V 1 12 0
+PideInicio	7	VAR	@TYP:1
+		     
+
+;
+
+@V 1 13 0
+PideFin	8	VAR	@TYP:1
+		     
+
+;
+
+@V 1 14 0
+PermisoAuto	9	VAR	@TYP:1
+		     
+
+;
+
+@V 1 15 0
+MarchaAuto	10	VAR	@TYP:1
+		     
+
+;
+
+@V 1 16 0
+Alarma	11	VAR	@TYP:1
+		     
+
+;
+
+@V 1 17 0
+T_Nivel	12	VAR	@FB:38
+		     
+
+;
+
+@V 1 18 0
+M_Riego	13	VAR	@FB:36
+		     
+
+;
+
+@V 1 23 0
+AI_HumedadRaw	14	VAR_EXTERNAL	@TYP:3
+@RV 11		     
+
+;
+
+@V 1 24 0
+AI_ConsignaRaw	15	VAR_EXTERNAL	@TYP:3
+@RV 10		     
+
+;
+
+@V 1 25 0
+DI_ModoAuto	16	VAR_EXTERNAL	@TYP:1
+@RV 9		     
+
+;
+
+@V 1 26 0
+DI_ModoManual	17	VAR_EXTERNAL	@TYP:1
+@RV 8		     
+
+;
+
+@V 1 27 0
+DI_NivelOK	18	VAR_EXTERNAL	@TYP:1
+@RV 7		     
+
+;
+
+@V 1 28 0
+DI_ProteccionesOK	19	VAR_EXTERNAL	@TYP:1
+@RV 6		     
+
+;
+
+@V 1 29 0
+DI_KM1Activo	20	VAR_EXTERNAL	@TYP:1
+@RV 5		     
+
+;
+
+@V 1 30 0
+DO_MarchaAuto	21	VAR_EXTERNAL	@TYP:1
+@RV 4		     
+
+;
+
+@V 1 31 0
+DO_PilotoMarcha	22	VAR_EXTERNAL	@TYP:1
+@RV 3		     
+
+;
+
+@V 1 32 0
+DO_PilotoParada	23	VAR_EXTERNAL	@TYP:1
+@RV 2		     
+
+;
+
+@V 1 33 0
+DO_Alarma	24	VAR_EXTERNAL	@TYP:1
+@RV 1		     
+
+;
+

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seguridad del tablero de riego</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #182e27; background: #f4f6ef; font: 1rem/1.55 system-ui,sans-serif; }
+    header { background: #183e31; color: white; }
+    main, .wrap { width: min(100% - 2rem, 64rem); margin: auto; }
+    header .wrap { padding: 1.8rem 0 2rem; }
+    header a { color: #cfe9dd; }
+    h1 { margin: .5rem 0 .2rem; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.15; }
+    h2 { line-height: 1.2; margin: 0 0 .7rem; font-size: 1.37rem; }
+    p, ol, ul { margin: .65rem 0; }
+    main { padding-block: 1.1rem 2rem; }
+    section { background: white; margin-bottom: .8rem; border: 1px solid #cedad2; border-radius: .45rem; padding: clamp(.9rem, 2.2vw, 1.45rem); }
+    a { color: #205e49; text-underline-offset: .18em; }
+    .notice { padding: .65rem .8rem; border-left: 3px solid #205e49; background: #ecf3eb; }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; vertical-align: top; padding: .54rem .63rem; border-bottom: 1px solid #cedad2; font-size: .93rem; }
+    thead { background: #ecf3eb; }
+    @media print {
+      body, header { background: white; color: #111; }
+      header .wrap { padding: 0 0 .6rem; }
+      main, .wrap { width: 100%; }
+      header a { display: none; }
+      section { padding: .55rem 0; border: 0; }
+      h2, thead { break-after: avoid; }
+      tr, .notice { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="01%20-%20Diseno%20funcional.html#simulador">Volver al tablero de riego</a>
+      <h1>Seguridad del tablero de riego</h1>
+      <p>Riesgos, funciones de protección y verificaciones del proyecto didáctico</p>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Alcance</h2>
+      <p>El proyecto representa una bomba trifásica de referencia de 380 V y su mando de 24 V CC. C-01 Rev. B muestra los dos canales de S0, la salida de KSR1 y el lazo de rearme vigilado. Para pasar a montaje se requieren datos de la red, de la bomba, del gabinete y de las condiciones de uso, además de la evaluación de riesgos y la validación por personal competente.</p>
+      <p class="notice"><strong>Para intervenir el gabinete o la bomba se debe consignar la instalación.</strong> El selector en 0, el pulsador de parada y la emergencia actúan sobre el mando. El ramal que alimenta PS1 puede quedar energizado con KM1 abierto.</p>
+    </section>
+    <section>
+      <h2>Riesgos y medidas previstas</h2>
+      <div class="table" tabindex="0" role="region" aria-label="Riesgos y medidas">
+        <table>
+          <thead><tr><th scope="col">Riesgo</th><th scope="col">Medida del proyecto</th><th scope="col">Verificación para el montaje</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Contacto eléctrico y falla a masa</th><td>QS1 para seccionar. Gabinete con partes activas protegidas y barra PE para las masas que correspondan.</td><td>Definir puesta a tierra y protección contra contactos indirectos según el esquema de red. Verificar la continuidad del conductor de protección y las uniones previstas.</td></tr>
+            <tr><th scope="row">Cortocircuito y sobrecarga</th><td>QF1 protege el ramal de M1, RT1 supervisa su sobrecarga y QF2/FU24 protegen sus ramales auxiliares.</td><td>Verificar capacidades de corte, coordinación, corriente nominal de placa, ajuste de RT1, sección de conductores y calentamiento del gabinete.</td></tr>
+            <tr><th scope="row">Arranque imprevisto</th><td>RT1 o la apertura de la emergencia hacen caer KP1. Tras S0, en posición 0, un pulso de S4 habilita KSR1 y el siguiente rearma KP1. Si solo actuó RT1, se rearma KP1 con KSR1 ya habilitado. Manual requiere un nuevo pulso de marcha.</td><td>Comprobar el comportamiento tras pérdida de alimentación y ante falla de un elemento. En Automático puede volver a arrancar al recuperar agua o señal válida si el suelo pide riego, según la secuencia del proyecto.</td></tr>
+            <tr><th scope="row">Funcionamiento sin agua</th><td>B1 y KN1 retiran el permiso cableado a KM1 en ambos modos. El PLC confirma 1,5 s de nivel suficiente antes de volver a habilitar Automático.</td><td>Probar pérdida de nivel y apertura del circuito B1. Validar la posición física del sensor con el depósito y la bomba seleccionados.</td></tr>
+            <tr><th scope="row">Fallo de la medición</th><td>En Automático, una lectura fuera del rango nominal borra la orden y activa alarma.</td><td>Confirmar diagnóstico del módulo, parámetros y escala con el transmisor elegido. El canal de consigna puede leer 0 V como valor válido.</td></tr>
+            <tr><th scope="row">Ingreso de agua y daño del cableado</th><td>Potencia, señales analógicas y mando se identifican y encaminan por canaletas previstas.</td><td>Elegir la protección del conjunto según el ambiente, validar prensaestopas, ventilación, fijación, protección mecánica y compatibilidad electromagnética.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem;">
+        <h2 style="margin: 0;">Protocolo de verificación y puesta en servicio (SAT)</h2>
+        <button type="button" onclick="window.print()" style="padding: 0.4rem 0.8rem; background: #205e49; color: white; border: none; border-radius: 0.3rem; cursor: pointer; font-weight: 600;">🖨️ Imprimir Protocolo</button>
+      </div>
+      <p>El registro del simulador documenta 25 comprobaciones didácticas. Antes de habilitar el montaje, el FAT del tablero y el SAT en el emplazamiento requieren sus propios resultados medidos y la firma del responsable técnico.</p>
+      <p><a href="Verificacion/Evidencia%20del%20simulador/Resultados%20observados%20del%20simulador.csv">Abrir resultados observados en el simulador</a></p>
+      <p>Lista de comprobación del montaje con referencias a <strong>AEA 90364-6</strong> e <strong>IEC 60204-1</strong>.</p>
+      
+      <div class="table" tabindex="0" role="region" aria-label="Checklist de puesta en servicio">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" style="width: 5%;">#</th>
+              <th scope="col" style="width: 45%;">Comprobación técnica</th>
+              <th scope="col" style="width: 20%;">Criterio / Valor medido</th>
+              <th scope="col" style="width: 15%;">Resultado</th>
+              <th scope="col" style="width: 15%;">Observaciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>1</th>
+              <td><strong>Consignación del lugar y 5 Reglas de Oro</strong><br><small>Corte visible, bloqueo LOTO, comprobación de ausencia de tensión, puesta a tierra y señalización.</small></td>
+              <td>0 V entre fases y a PE</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>2</th>
+              <td><strong>Continuidad del conductor de protección (PE)</strong><br><small>Medición de impedancia y continuidad entre barra PE, chasis, puerta y carcasa de M1.</small></td>
+              <td>R &lt; 0,1 Ω</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>3</th>
+              <td><strong>Resistencia de aislamiento</strong><br><small>Megado a 500 V CC entre fases de potencia, neutro y PE (desconectar electrónica sensible).</small></td>
+              <td>R_aisl &gt; 1 MΩ</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>4</th>
+              <td><strong>Ajuste dinamométrico y peinado de borneras</strong><br><small>Cotejo con esquema AutoCAD T-01, par de apriete según fabricante y separación 380 V / 24 V.</small></td>
+              <td>Canaletas segregadas</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>5</th>
+              <td><strong>Matriz de contactos de selector S1</strong><br><small>Verificación de continuidad en posiciones Manual (63–64), 0 (13–14) y Automático (53–54).</small></td>
+              <td>Cotejado con C-01</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>6</th>
+              <td><strong>Parada de emergencia S0 y rearme</strong><br><small>Verificar que el mando caiga al accionar S0 y que liberar S0 mantenga la bomba detenida. Según C-01, S4.1 habilita KSR1 al soltar el pulsador. Con S1 en 0, un segundo pulso acciona S4.2 y rearma KP1.</small></td>
+              <td>La bomba sigue detenida durante el rearme</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>7</th>
+              <td><strong>Protección por falta de agua B1 / KN1</strong><br><small>Apertura del circuito de boya B1: corte instantáneo de KM1 en Manual y Automático.</small></td>
+              <td>Corte inmediato cableado</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>8</th>
+              <td><strong>Validación analógica 4–20 mA (B2)</strong><br><small>Simulación de 4, 12 y 20 mA. Comprobación de rotura de hilo (&lt; 3,8 mA) y disparo de alarma H3.</small></td>
+              <td>Live Zero validado</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+            <tr>
+              <th>9</th>
+              <td><strong>Contacto espejo de KM1 y monitoreo EDM</strong><br><small>En el banco de ensayo, comprobar la inhibición de KSR1 con el lazo 21–22 abierto. Verificar por separado el auxiliar que informa DI5.</small></td>
+              <td>KSR1 no habilita con el lazo abierto</td>
+              <td><input type="checkbox"> Conforme</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 1.5rem; padding: 1rem; border: 1px dashed #205e49; border-radius: 0.4rem; background: #fafcfa;">
+        <h3 style="margin-top: 0; font-size: 1.05rem;">Constancia de verificación y firma de habilitación</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-top: 0.8rem;">
+          <div><label><strong>Responsable técnico:</strong></label><div style="border-bottom: 1px solid #999; height: 1.8rem; margin-top: 0.3rem;"></div></div>
+          <div><label><strong>Matrícula profesional / DNI:</strong></label><div style="border-bottom: 1px solid #999; height: 1.8rem; margin-top: 0.3rem;"></div></div>
+          <div><label><strong>Fecha de ensayo:</strong></label><div style="border-bottom: 1px solid #999; height: 1.8rem; margin-top: 0.3rem;"></div></div>
+          <div><label><strong>Firma y sello:</strong></label><div style="border-bottom: 1px solid #999; height: 1.8rem; margin-top: 0.3rem;"></div></div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Referencias</h2>
+      <ul>
+        <li>Decreto 351/79, capítulo 14 y Anexo VI para instalaciones y trabajos eléctricos en el ámbito laboral argentino. <a href="https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo1/htm">Texto oficial</a></li>
+        <li>AEA 90364 para el diseño y la verificación de instalaciones de baja tensión dentro de su alcance. <a href="https://aea.org.ar/ficha-tecnicas-reglamentaciones/aea90364/">Ficha técnica AEA</a></li>
+        <li>IEC 60204-1 para el equipamiento eléctrico de máquinas cuando corresponda al conjunto. <a href="https://webstore.iec.ch/en/publication/71256">Ficha IEC</a></li>
+        <li>Detalle del lazo de inicio y realimentación, sección 13.2. <a href="https://media.digikey.com/pdf/Data%20Sheets/Phoenix%20Contact%20PDFs/PSR-MC40_Ds.pdf">Phoenix Contact PSR-MC40</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

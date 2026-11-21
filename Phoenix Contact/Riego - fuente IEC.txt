@@ -1,0 +1,66 @@
+(* Programa PC Worx. Datos analogicos AXL F AI2 AO2 1H, formato IB IL.
+   El rearme y la proteccion de nivel tienen una via cableada independiente. *)
+PROGRAM Riego
+VAR_EXTERNAL
+    AI_HumedadRaw : INT;
+    AI_ConsignaRaw : INT;
+    DI_ModoAuto : BOOL;
+    DI_ModoManual : BOOL;
+    DI_NivelOK : BOOL;
+    DI_ProteccionesOK : BOOL;
+    DI_KM1Activo : BOOL;
+    DO_MarchaAuto : BOOL;
+    DO_PilotoMarcha : BOOL;
+    DO_PilotoParada : BOOL;
+    DO_Alarma : BOOL;
+END_VAR
+VAR
+    Humedad : REAL;
+    Consigna : REAL;
+    UmbralArranque : REAL;
+    AnalogicasOK : BOOL;
+    ConflictoModo : BOOL;
+    NivelEstableOK : BOOL;
+    PideInicio : BOOL;
+    PideFin : BOOL;
+    PermisoAuto : BOOL;
+    MarchaAuto : BOOL := FALSE;
+    Alarma : BOOL;
+    T_Nivel : TON;
+END_VAR
+
+(* AIn y Escalado *)
+AnalogicasOK := (AI_HumedadRaw >= 0) AND (AI_HumedadRaw <= 30000)
+    AND (AI_ConsignaRaw >= 0) AND (AI_ConsignaRaw <= 30000);
+IF AnalogicasOK THEN
+    Humedad := INT_TO_REAL(AI_HumedadRaw) * 100.0 / 30000.0;
+    Consigna := 35.0 + INT_TO_REAL(AI_ConsignaRaw) * 40.0 / 30000.0;
+    UmbralArranque := Consigna - 10.0;
+ELSE
+    Humedad := 0.0;
+    Consigna := 0.0;
+    UmbralArranque := 0.0;
+END_IF;
+
+(* DIn y DIn_Filtrado *)
+T_Nivel(IN := DI_NivelOK, PT := T#1500ms);
+NivelEstableOK := DI_NivelOK AND T_Nivel.Q;
+ConflictoModo := DI_ModoAuto AND DI_ModoManual;
+
+(* Control_OnOff *)
+PideInicio := AnalogicasOK AND (Humedad <= UmbralArranque);
+PideFin := AnalogicasOK AND (Humedad >= Consigna);
+
+(* Logica *)
+PermisoAuto := DI_ModoAuto AND NOT DI_ModoManual AND NivelEstableOK
+    AND DI_ProteccionesOK AND AnalogicasOK;
+MarchaAuto := PermisoAuto AND NOT PideFin AND (PideInicio OR MarchaAuto);
+Alarma := NOT DI_NivelOK OR NOT DI_ProteccionesOK OR ConflictoModo
+    OR (DI_ModoAuto AND NOT AnalogicasOK);
+
+(* Digital_Outputs *)
+DO_MarchaAuto := MarchaAuto;
+DO_PilotoMarcha := DI_KM1Activo;
+DO_PilotoParada := NOT DI_KM1Activo AND NOT Alarma;
+DO_Alarma := Alarma;
+END_PROGRAM
