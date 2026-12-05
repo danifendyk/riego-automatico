@@ -475,15 +475,17 @@
                 <p class="plan-live-caption" id="plan-live-caption"></p>
                 <ul class="plan-live-bits" id="plan-live-bits" aria-label="Estados simulados"></ul>
                 <p id="plan-live-channel" class="plan-live-channel" hidden></p>
-                <p class="plan-key" id="plan-flow-key"><span class="plan-key-run">Recorrido activo</span><span class="plan-key-stop">Punto de interrupción</span></p>
+                <p class="plan-key" id="plan-flow-key"><span class="plan-key-run">Recorrido activo</span><span class="plan-key-stop">Punto de interrupción</span><span id="plan-edm-help" hidden>Mantené pulsado S4.1 en la lámina para ver la tensión en S34.</span></p>
+                <p class="plan-key" id="plan-signal-key" hidden><span class="plan-key-signal">Canal seleccionado</span></p>
               </div>
               <div class="plan-viewport" id="plan-viewport" tabindex="0" role="region" aria-label="Lámina eléctrica">
                 <div class="plan-media">
                   <a href="Imagenes/P-01.webp" id="panel-sheet-link" target="_blank" rel="noopener" aria-label="Abrir el plano en tamaño completo">
                     <img src="Imagenes/P-01.webp" id="panel-sheet" alt="Potencia · alimentación y protección" width="2000" height="1414">
                   </a>
-                  <div id="plan-overlay" aria-hidden="true"></div>
+                  <canvas id="plan-overlay" width="2000" height="1414" aria-hidden="true"></canvas>
                   <canvas id="plan-live-overlay" width="2000" height="1414" aria-hidden="true" hidden></canvas>
+                  <button type="button" id="plan-s4" hidden aria-label="Pulsar S4.1" aria-describedby="plan-edm-help" title="Mantener pulsado S4.1"></button>
                 </div>
               </div>
               <div class="plan-live-actions" id="plan-live-actions" hidden>
@@ -1170,6 +1172,7 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
     let observationSince = null;
     const modeInput = control("mode");
     const resetButton = control("reset");
+    let s4Press = null;
     const fbdMode = control("fbd-mode");
     const fbdReset = control("fbd-rearm");
     fbdMode.append(...Array.from(modeInput.options,option=>option.cloneNode(true)));
@@ -1177,7 +1180,6 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
       window.riegoOpciones.set(modeInput,fbdMode.value);
       modeInput.dispatchEvent(new Event("input",{bubbles:true}));
     });
-    fbdReset.addEventListener("click",()=>resetButton.click());
     const fbdSignals = Array.from(document.querySelectorAll("[data-fbd-signal]"), element => ({
       element, signal: element.dataset.fbdSignal, bit: element.querySelector(".fbd-bit")
     }));
@@ -1264,6 +1266,7 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
       state.auto = !resetAuto && (setAuto || previousAuto);
       const contactor = state.armed && hasWater && (state.manual || state.auto);
       const edmClosed = !contactor && !edmFault;
+      if (s4Press && (mode !== "off" || state.emergency || !edmClosed)) s4Press.rearmSafety = false;
       const feedback = feedbackMode === "follow" ? contactor : feedbackMode === "closed";
       const discrepancy = contactor !== feedback;
       const alarm = !hasWater || !state.armed || conflict || (autoInput && !analogOK);
@@ -1290,11 +1293,12 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
       control("auto-indication").textContent = state.auto ? "Activada" : "Desactivada";
       control("feedback-indication").textContent = feedback ? "1 · Cerrado" : "0 · Abierto";
       const resetLabel = state.safetyRelay ? "Rearmar KP1 con S4" : "Habilitar KSR1 con S4";
-      resetButton.disabled = mode !== "off" || state.emergency || state.armed
+      const resetBlocked = mode !== "off" || state.emergency || state.armed
         || (state.safetyRelay ? !thermalOK : !edmClosed);
+      resetButton.disabled = resetBlocked && s4Press?.button !== resetButton;
       resetButton.textContent = resetLabel;
       window.riegoOpciones.set(fbdMode,mode);
-      fbdReset.disabled = resetButton.disabled;
+      fbdReset.disabled = resetBlocked && s4Press?.button !== fbdReset;
       fbdReset.textContent = resetLabel;
       control("start").disabled = mode !== "manual" || !state.armed || !hasWater || state.manual;
       control("stop").disabled = !state.manual;
@@ -1395,7 +1399,7 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
         now, mode, humidity, setpoint, analogOK, humidityOK, consignaOK, milliamp, volts, inputs, outputs, contactor, feedback, alarm, stopped: outputs[2],
         armed: state.armed, water: hasWater, levelOK, levelTiming, autoPermit, requestStart, requestStop, manual: state.manual, automatic: state.auto,
         protection: thermalOK, emergency: state.emergency, emergencyOK: state.safetyRelay,
-        edmFault, edmClosed
+        edmFault, edmClosed, s4Pressed: Boolean(s4Press)
       }}));
     }
     for (const id of ["mode", "humidity", "setpoint", "protection", "analog", "consigna-ok", "mode-conflict", "km1-feedback", "edm-open"]) {
@@ -1431,10 +1435,46 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
       document.dispatchEvent(new CustomEvent("riego:reloj-nivel",{detail:levelClock(now,hasWater)}));
       if (!paused && hasWater) completeLevelValidation();
     });
-    resetButton.addEventListener("click", () => {
-      if (state.safetyRelay) state.armed = true;
-      else state.safetyRelay = true;
+    function pressS4(button, source) {
+      if (s4Press) return;
+      const permitted = !resetButton.disabled;
+      s4Press = {button, source, rearmSafety: permitted && !state.safetyRelay};
+      if (permitted && state.safetyRelay) state.armed = true;
       render();
+    }
+    function releaseS4(button, source, completed) {
+      if (s4Press?.button !== button || s4Press.source !== source) return;
+      if (completed && s4Press.rearmSafety) state.safetyRelay = true;
+      s4Press = null;
+      render();
+    }
+    for (const button of [resetButton, fbdReset, control("plan-s4")]) {
+      button.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0 || s4Press) return;
+        button.setPointerCapture(event.pointerId);
+        pressS4(button, event.pointerId);
+      });
+      button.addEventListener("pointerup", event => releaseS4(button, event.pointerId, true));
+      button.addEventListener("lostpointercapture", event => releaseS4(button, event.pointerId, false));
+      button.addEventListener("pointercancel", event => releaseS4(button, event.pointerId, false));
+      for (const type of ["keydown", "keyup"]) {
+        button.addEventListener(type, event => {
+          if (event.key !== " " && event.key !== "Enter") return;
+          event.preventDefault();
+          if (type === "keyup") releaseS4(button, event.key, true);
+          else if (!event.repeat) pressS4(button, event.key);
+        });
+      }
+      button.addEventListener("blur", () => releaseS4(button, s4Press?.source, false));
+      // Un clic de tecnología asistiva o de una práctica guiada representa un pulso completo.
+      button.addEventListener("click", event => {
+        if (event.detail !== 0 || s4Press) return;
+        pressS4(button, "click");
+        releaseS4(button, "click", true);
+      });
+    }
+    window.addEventListener("blur", () => {
+      if (s4Press) releaseS4(s4Press.button, s4Press.source, false);
     });
     control("start").addEventListener("click", () => { state.manual = true; render(); });
     control("stop").addEventListener("click", () => { state.manual = false; render(); });

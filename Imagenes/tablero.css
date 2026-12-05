@@ -261,39 +261,46 @@ body:has(.practice-presenter:not([hidden])) .document { padding-bottom: min(24re
 .plan-controls button { padding: .21rem .46rem; font-size: .8rem; }
 #plan-zoom[aria-pressed="true"] { background: #b4e3d5; border-color: #8cbfae; color: #142e37; }
 #panel-plan label[hidden] { display: none; }
-.plan-viewport { border: 1px solid #68818a; margin-top: .55rem; border-radius: .4rem; overflow: hidden; }
+.plan-viewport { border: 1px solid #68818a; margin-top: .55rem; border-radius: .5rem; overflow: hidden; background: #fff; box-shadow: 0 3px 12px #0c192535; }
 .plan-viewport:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .plan-viewport.is-zoomed { max-height: min(66vh,42rem); overflow: auto; }
 .plan-media { position: relative; }
 .plan-viewport.is-zoomed .plan-media { min-width: 1440px; }
 .plan-viewport a { display: block; }
 .plan-viewport img { display: block; width: 100%; height: auto; }
-#plan-overlay { position: absolute; inset: 0; pointer-events: none; }
-#plan-live-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#plan-overlay, #plan-live-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.workbench #plan-s4 {
+  position: absolute; left: 28.6%; top: 82.65%; transform: translate(-50%, -50%);
+  width: 3.8%; height: 4.2%; min-width: 26px; min-height: 26px; padding: 0;
+  border: 0; border-radius: .3rem; background: transparent;
+  cursor: pointer; touch-action: none; user-select: none;
+}
+.workbench #plan-s4:not(:disabled):hover { background: transparent; box-shadow: 0 0 0 1px #36758a75; }
+.workbench #plan-s4:focus-visible { outline: 2px solid #165b70; outline-offset: 2px; }
+#plan-edm-help { font-weight: 600; color: #234d59; }
+#plan-s4[hidden], #plan-edm-help[hidden], #plan-edm-help::before { display: none; }
 .plan-live, .plan-live-actions { margin-top: .55rem; }
-.plan-live { padding: .55rem .65rem; background: #eaf2f1; border: 1px solid #9cb8b8; border-radius: .37rem; color: #183943; }
+.plan-live { padding: .64rem .76rem; background: #eaf2f1; border: 1px solid #9cb8b8; border-inline-start: 3px solid #3b7d7b; border-radius: .45rem; color: #183943; }
 .plan-live[hidden], .plan-live-actions[hidden], .plan-key[hidden], #plan-live-overlay[hidden] { display: none; }
 .plan-live-caption { margin: 0; font-size: .85rem; font-weight: 650; }
-.plan-live-bits { display: flex; flex-wrap: wrap; gap: .24rem .35rem; margin: .36rem 0; padding: 0; list-style: none; }
-.plan-live-bits li { padding: .15rem .34rem; border: 1px solid #c6d5d7; border-radius: .22rem; background: #f7fbfb; color: #48616a; font: 700 .76rem/1.25 Consolas, monospace; }
+.plan-live-bits { display: flex; flex-wrap: wrap; gap: .3rem .4rem; margin: .48rem 0; padding: 0; list-style: none; }
+.plan-live-bits li { padding: .17rem .42rem; border: 1px solid #b9cbd0; border-radius: .34rem; background: #f7fbfb; color: #3e5661; font: 700 .76rem/1.25 Consolas, monospace; }
 .plan-live-bits li[data-active="true"] { border-color: #80b29f; background: #dcefe6; color: #155747; }
 .plan-live-bits li[data-fault="true"] { border-color: #be965a; background: #fff1da; color: #744510; }
 .plan-live-bits[data-sheet] li { padding: 0; }
 .workbench .plan-live-bits button, .workbench .plan-live-bits button:not(:disabled):hover { padding: .24rem .39rem; border: 0; border-radius: .18rem; background: transparent; color: inherit; font: inherit; text-align: start; }
 .workbench .plan-live-bits button:hover { text-decoration: underline; }
-.workbench .plan-live-bits button[aria-pressed="true"] { box-shadow: 0 0 0 2px #386da6; }
+.workbench .plan-live-bits button[aria-pressed="true"] { box-shadow: 0 0 0 2px #23618e; }
 .workbench .plan-live-bits button:focus-visible { outline: 2px solid #2c5d99; outline-offset: 2px; }
-.plan-live-channel { margin: .37rem 0 0; padding: .24rem .4rem; border-inline-start: 3px solid #4379b4; background: #dfeaf4; color: #224d73; font: 650 .77rem/1.45 Consolas, monospace; overflow-wrap: anywhere; }
+.plan-live-channel { margin: .37rem 0 .42rem; padding: .33rem .5rem; border-inline-start: 3px solid #23618e; border-radius: .25rem; background: #dfeaf4; color: #214764; font: 650 .77rem/1.45 Consolas, monospace; overflow-wrap: anywhere; }
 .plan-key { display: flex; flex-wrap: wrap; gap: .2rem .87rem; margin: 0; color: #365762; font-size: .73rem; }
 .plan-key span::before { display: inline-block; width: .9rem; margin-inline-end: .34rem; content: ""; vertical-align: middle; }
 .plan-key-run::before { border-top: 3px solid #157661; }
 .plan-key-stop::before { height: .65rem; border: 1px dashed #a85906; border-radius: .14rem; background: #ffbb4840; }
+.plan-key-signal::before { border-top: 3px solid #23618e; }
 .plan-live-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .56rem; }
 .plan-live-actions :is(button,a,span) { font-size: .8rem; }
 .plan-live-actions button { padding: .21rem .46rem; }
-.plan-highlight, .plan-terminal { position: absolute; }
-.plan-highlight { background: #477fc534; border: 1px solid #2c5d99; border-radius: .18rem; }
-.plan-terminal { width: 2.1%; aspect-ratio: 1; transform: translate(-50%,-50%); border: 2px solid #2c5d99; border-radius: 50%; background: #477fc534; }
 .plan-trace { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .65rem; margin-top: .48rem; }
 .plan-trace[hidden], .part-inspector[hidden] { display: none; }
 .plan-trace button { padding: .21rem .46rem; font-size: .8rem; }

@@ -200,13 +200,18 @@
   };
   const terminalGroups = {"I-01":"X2","I-02":"X3","O-01":"X4"};
   const analogPins = {ai1:[1,2],ai2:[3,4,5]};
-  const digitalRows = {di1:204,di2:179,di3:154,di4:129,di5:104,do1:200,do2:173,do3:146,do4:119};
-  // Coordenadas de los conductores y bornes tal como figuran en las láminas CAD.
+  // Coordenadas de los conductores y bornes en las láminas de 2000 × 1414.
+  const digitalRows = {di1:437,di2:558,di3:680,di4:801,di5:923,do1:457,do2:588,do3:719,do4:850};
   const analogHighlights = {
-    ai1: { bands:[[45,248,151,233],[131,196,388,181],[62,175,319,162]], terminals:[[103,239],[192,187]] },
-    ai2: { bands:[[150,145,216,130],[213,120,388,106],[139,89,388,76]], terminals:[[172,135],[249,111],[172,80]] }
+    ai1: {
+      runs:[[[198,267],[689,267],[689,437],[626,437]],[[626,520],[1388,520]],[[291,622],[1388,622]]],
+      terminals:[[480,267],[912,520]]
+    },
+    ai2: {
+      runs:[[[669,850],[718,850],[718,772],[995,772],[995,820]],[[1033,889],[1388,889]],[[669,1039],[1388,1039]],[[995,962],[995,1039]]],
+      terminals:[[815,772],[1189,889],[815,1039]]
+    }
   };
-  // Coordenadas en píxeles de las láminas de 2000 × 1414.
   const mandoRuns = {
     permit: [[155,370],[903,370],[903,457],[1359,457],[1359,370],[1777,370]],
     level: [[155,593],[1777,593]],
@@ -616,6 +621,7 @@
   }
 
   function switchView(next) {
+    cancelAnimationFrame(edmFrame);
     const changed=view!==next;
     view=next;
     const isPlan=view==="plano";
@@ -668,41 +674,22 @@
   }
 
   function planTraceMarks(key) {
-    const row = digitalRows[key];
-    const highlight = analogHighlights[key] ?? (key.startsWith("di")
-      ? {bands:[[42,row+8,392,row-6]],terminals:[[202,row]]}
-      : {bands:[[28,row+8,374,row-6]],terminals:[[205,row]]});
-    // La exportación A3 centra el marco 400 × 277 mm en una página 420 × 297 mm.
-    const scale = 408/400;
-    const topMargin = (297-277*scale)/2;
-    const left = x => (6+(x-10)*scale)/420*100;
-    const top = y => (topMargin+(287-y)*scale)/297*100;
-    return {
-      bands:highlight.bands.map(([x1,y1,x2,y2])=>[left(x1),top(y1),left(x2)-left(x1),top(y2)-top(y1)]),
-      terminals:highlight.terminals.map(([x,y])=>[left(x),top(y)])
-    };
+    if (analogHighlights[key]) return analogHighlights[key];
+    const y = digitalRows[key];
+    return key.startsWith("di")
+      ? {runs:[[[188,y],[1276,y]]],terminals:[[961,y]]}
+      : {runs:[[[713,y],[1787,y]]],terminals:[[976,y]]};
   }
 
   function drawPlanHighlight(key) {
     const layer = byId("plan-overlay");
+    const context = layer.getContext("2d");
     const caption = byId("plan-trace-caption");
-    layer.replaceChildren();
+    context.clearRect(0,0,layer.width,layer.height);
+    paintPlanPresentation(context,byId("panel-sheet-picker").value,key);
     caption.hidden = !key;
     byId("plan-trace").hidden = !key;
     if (!key) return;
-    const {bands,terminals} = planTraceMarks(key);
-    for (const [x,y,width,height] of bands) {
-      const band = document.createElement("span");
-      band.className = "plan-highlight";
-      Object.assign(band.style,{left:x+"%",top:y+"%",width:width+"%",height:height+"%"});
-      layer.append(band);
-    }
-    for (const [x,y] of terminals) {
-      const terminal = document.createElement("span");
-      terminal.className = "plan-terminal";
-      Object.assign(terminal.style,{left:x+"%",top:y+"%"});
-      layer.append(terminal);
-    }
     const wiring = terminalsFor(key);
     caption.textContent = key.toUpperCase()+" · "+wiring.label;
     byId("plan-terminal-back").textContent = "Ver "+wiring.group+" en gabinete";
@@ -710,10 +697,12 @@
 
   function centerPlanHighlight() {
     const viewport = byId("plan-viewport");
-    const terminals = viewport.querySelectorAll(".plan-terminal");
-    if (!viewport.classList.contains("is-zoomed") || !terminals.length) return;
-    const terminal = terminals[byId("plan-signal").value==="ai2" ? 1 : 0];
-    viewport.scrollTo(terminal.offsetLeft-viewport.clientWidth/2,terminal.offsetTop-viewport.clientHeight/2);
+    const key = byId("plan-signal").value;
+    if (!viewport.classList.contains("is-zoomed") || !key) return;
+    const [x,y] = planTraceMarks(key).terminals[key==="ai2" ? 1 : 0];
+    const layer = byId("plan-overlay");
+    viewport.scrollTo(x*layer.clientWidth/layer.width-viewport.clientWidth/2,
+      y*layer.clientHeight/layer.height-viewport.clientHeight/2);
   }
 
   function selectPlanChannel(key, openSheet = false) {
@@ -744,37 +733,162 @@
     return {caption:"KA1 abierto. "+reason, stops:[[1150,1064]]};
   }
 
+  let edmFrame;
+  function drawEdmLoop(ctx, openContactX) {
+    // Los extremos de cada tramo coinciden con los bornes del símbolo en la lámina.
+    const y = 1176;
+    const powered = openContactX === null;
+    const animate = powered && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const live = new Path2D();
+    const idle = new Path2D();
+    for (const [left,right] of [[102,328],[350,561],[583,824],[846,1024]]) {
+      const wire = powered || left < openContactX ? live : idle;
+      wire.moveTo(left,y);
+      wire.lineTo(right,y);
+    }
+
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#203e48";
+    ctx.fillRect(74,1099,1080,31);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px system-ui";
+    ctx.fillText("KSR1",98,1114);
+    ctx.fillStyle = "#87b4bb";
+    ctx.fillRect(164,1105,1.5,17);
+    ctx.fillStyle = "#ecf5f5";
+    ctx.font = "600 19px system-ui";
+    ctx.fillText("Rearme vigilado y EDM",179,1114);
+    ctx.textAlign = "right";
+    ctx.font = "600 16px Consolas, monospace";
+    ctx.fillStyle = "#c4dde0";
+    ctx.fillText("PSR-MC40",1135,1114);
+
+    // La placa del pulsador deja libres el símbolo y sus números de borne.
+    ctx.textAlign = "center";
+    ctx.fillStyle = model.s4Pressed ? "#165b70" : "#e8f3f6";
+    ctx.strokeStyle = "#36758a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(535,1133,74,25,6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = model.s4Pressed ? "#ffffff" : "#16495b";
+    ctx.font = "bold 20px system-ui";
+    ctx.fillText("S4.1",572,1145);
+
+    if (!powered) {
+      ctx.strokeStyle = "#a95a0c";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5,4]);
+      ctx.beginPath();
+      ctx.roundRect(openContactX-19,y-16,38,32,5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fff1d5";
+      ctx.beginPath();
+      ctx.roundRect(openContactX+43,1136,79,22,5);
+      ctx.fill();
+      ctx.fillStyle = "#81400a";
+      ctx.font = "bold 15px system-ui";
+      ctx.fillText("Abierto",openContactX+82,1147);
+    }
+
+    // El indicador de S34 ocupa el lugar del rótulo impreso junto al final del cable.
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(1024,1134,122,75);
+    ctx.fillStyle = powered ? "#126548" : "#eaf0f2";
+    ctx.beginPath();
+    ctx.roundRect(1024,1140,113,67,9);
+    ctx.fill();
+    ctx.fillStyle = powered ? "#d9f6e8" : "#455d67";
+    ctx.font = "bold 16px Consolas, monospace";
+    ctx.fillText("S34",1080,1157);
+    ctx.fillStyle = powered ? "#ffffff" : "#243d47";
+    ctx.font = "bold 28px system-ui";
+    ctx.fillText(powered ? "24 V" : "0 V",1080,1184);
+
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = "#8a9ca4";
+    ctx.lineWidth = 3;
+    ctx.stroke(idle);
+    ctx.strokeStyle = "#b7e6d3";
+    ctx.lineWidth = 9;
+    ctx.stroke(live);
+    // Trazo fino entre bornes cerrados para mantener legible el símbolo impreso.
+    ctx.strokeStyle = "#147453";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (const x of [339,572,835]) {
+      if (!powered && x >= openContactX) break;
+      ctx.moveTo(x-11,y);
+      ctx.lineTo(x+11,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    function paint(time) {
+      ctx.save();
+      ctx.lineCap = "butt";
+      ctx.setLineDash([]);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#147453";
+      ctx.stroke(live);
+      if (powered) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#edfff6";
+        ctx.setLineDash([10,58]);
+        ctx.lineDashOffset = -(time * 0.10) % 68;
+        ctx.stroke(live);
+      }
+      ctx.restore();
+      if (animate) edmFrame = requestAnimationFrame(paint);
+    }
+    paint(performance.now());
+  }
+
   function drawPlanFlow() {
+    cancelAnimationFrame(edmFrame);
     const sheet = byId("panel-sheet-picker").value;
     const isMando = sheet==="C-01";
+    const isMounting = sheet==="T-01";
     const ioPlan = ioPlans[sheet];
-    const supported = isMando || sheet==="P-01" || Boolean(ioPlan);
-    const enabled = supported && byId("plan-live-toggle").checked && Boolean(model.inputs);
+    const enabled = byId("plan-live-toggle").checked && Boolean(model.inputs);
     const overlay = byId("plan-live-overlay");
-    byId("plan-live-control").hidden = !supported;
+    const s4 = byId("plan-s4");
+    s4.hidden = !isMando || !enabled;
+    byId("plan-edm-help").hidden = s4.hidden;
+    byId("plan-live-control").hidden = false;
     byId("plan-live").hidden = !enabled;
     byId("plan-live-actions").hidden = !enabled;
-    overlay.hidden = !enabled || Boolean(ioPlan);
+    overlay.hidden = !enabled;
     if (!enabled) return;
 
+    const preview = overlay.getContext("2d");
+    preview.clearRect(0,0,overlay.width,overlay.height);
     const peer = byId("plan-live-peer");
-    const list = byId("plan-live-bits");
-    byId("plan-flow-key").hidden = Boolean(ioPlan);
+    byId("plan-flow-key").hidden = Boolean(ioPlan) || isMounting;
+    byId("plan-signal-key").hidden = !ioPlan || !byId("plan-signal").value;
     byId("plan-live-fbd").hidden = !ioPlan;
     peer.hidden = sheet==="I-01";
     peer.textContent = isMando ? "Ver potencia P-01" : "Ver mando C-01";
     peer.dataset.sheet = isMando ? "P-01" : "C-01";
     if (ioPlan) {
-      drawPlanIo(sheet,ioPlan);
+      drawPlanIo(sheet,ioPlan,preview);
       return;
     }
     byId("plan-live-channel").hidden = true;
-    delete list.dataset.sheet;
+    if (isMounting) {
+      drawPlanMounting(preview);
+      return;
+    }
 
     const runs = [];
     let stops = [];
     let caption;
     let bits;
+    let edmStop = null;
     if (isMando) {
       const state = mandoState();
       caption = state.caption;
@@ -783,7 +897,11 @@
       if (model.manual) runs.push(mandoRuns.manualLatch);
       if (state.branch) runs.push(mandoRuns[state.branch]);
       stops = state.stops ?? [];
-      bits = [["KSR1",model.emergencyOK],["EDM",model.edmClosed],["KP1",model.armed],["KN1",model.water],
+      if (model.mode !== "off") edmStop = 339;      // S1.0
+      else if (!model.s4Pressed) edmStop = 572;    // S4.1
+      else if (!model.edmClosed) edmStop = 835;    // KM1, contacto espejo
+      s4.setAttribute("aria-pressed",String(model.s4Pressed));
+      bits = [["KSR1",model.emergencyOK],["EDM",model.edmClosed],["S34",edmStop === null],["KP1",model.armed],["KN1",model.water],
         ["KMN1",model.manual],["KA1",model.automatic],["KM1",model.contactor]];
     } else {
       caption = model.contactor ? "KM1 cerrado. El recorrido trifásico pasa por RT1 y X1 hasta M1."
@@ -793,36 +911,91 @@
       if (model.contactor!==model.feedback) caption += " DI5 no coincide con KM1.";
       bits = [["KM1",model.contactor],["M1",model.contactor],["DI5",model.feedback]];
     }
+    showPlanBits(caption,bits);
+
+    preview.save();
+    paintPlanRoutes(preview,runs,"#157553bd","#a8dcca91");
+    preview.strokeStyle = "#aa5b0b";
+    preview.fillStyle = "#ffdf9e49";
+    preview.lineWidth = 2.5;
+    preview.setLineDash([6,4]);
+    for (const [x,y] of stops) {
+      preview.beginPath();
+      preview.roundRect(x-23,y-17,46,34,6);
+      preview.fill();
+      preview.stroke();
+    }
+    preview.restore();
+    if (isMando) {
+      for (const [y,active] of [[370,model.armed],[593,model.water],[724,model.manual],[962,model.contactor]]) {
+        paintPlanValue(preview,1690,y-47,68,String(Number(active)),active);
+      }
+      drawEdmLoop(preview,edmStop);
+    } else {
+      paintPlanValue(preview,1660,588,172,model.contactor ? "En marcha" : "Parada",model.contactor);
+    }
+  }
+
+  function showPlanBits(caption,bits) {
     byId("plan-live-caption").textContent = caption;
+    const list = byId("plan-live-bits");
+    delete list.dataset.sheet;
     list.replaceChildren(...bits.map(([name,active])=>{
       const item = document.createElement("li");
       item.textContent = name+" · "+Number(active);
       item.dataset.active = String(active);
       return item;
     }));
+  }
 
-    const preview = overlay.getContext("2d");
-    preview.clearRect(0,0,overlay.width,overlay.height);
-    preview.strokeStyle = "#0c9c6d63";
-    preview.lineWidth = 12;
-    preview.lineJoin = "round";
-    preview.lineCap = "round";
-    preview.setLineDash([]);
-    for (const points of runs) {
-      preview.beginPath();
-      points.forEach(([x,y],index)=>index ? preview.lineTo(x,y) : preview.moveTo(x,y));
-      preview.stroke();
+  function paintPlanValue(ctx,x,y,width,text,active,fault=false) {
+    ctx.save();
+    ctx.fillStyle = fault ? "#fff0d8" : active ? "#d9eee4" : "#edf1f3";
+    ctx.strokeStyle = fault ? "#c48c42" : active ? "#6cae92" : "#a4b8bf";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x,y,width,36,7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fault ? "#80480d" : active ? "#134f3b" : "#354f5a";
+    ctx.font = "bold 22px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text,x+width/2,y+18,width-14);
+    ctx.restore();
+  }
+
+  function drawPlanMounting(ctx) {
+    const devices = [
+      ["KM1",model.contactor,690,393],["KP1",model.armed,287,655],
+      ["KN1",model.water,467,655],["KMN1",model.manual,635,655],
+      ["KA1",model.automatic,795,655],["KSR1",model.emergencyOK,937,655]
+    ];
+    const pilots = [
+      ["H1",model.outputs[1],1517],["H2",model.outputs[2],1636],["H3",model.outputs[3],1755]
+    ];
+    showPlanBits("Estado de los relés y pilotos del tablero.",[...devices,...pilots]);
+    for (const [,active,x,y] of devices) paintPlanValue(ctx,x-27,y,54,String(Number(active)),active);
+    for (const [,active,x] of pilots) paintPlanValue(ctx,x-27,466,54,String(Number(active)),active);
+  }
+
+  function paintPlanRoutes(ctx,runs,ink,halo) {
+    const path = new Path2D();
+    for (const [[x,y],...points] of runs) {
+      path.moveTo(x,y);
+      for (const [px,py] of points) path.lineTo(px,py);
     }
-    preview.strokeStyle = "#a85906";
-    preview.fillStyle = "#ffbb4840";
-    preview.lineWidth = 3;
-    preview.setLineDash([9,5]);
-    for (const [x,y] of stops) {
-      preview.beginPath();
-      preview.roundRect(x-28,y-23,56,46,7);
-      preview.fill();
-      preview.stroke();
-    }
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = halo;
+    ctx.lineWidth = 11;
+    ctx.stroke(path);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.stroke(path);
+    ctx.restore();
   }
 
   function planIoReading(key) {
@@ -832,7 +1005,7 @@
     return {value:String(Number(active)),active,fault:false};
   }
 
-  function drawPlanIo(sheet,{caption,channels}) {
+  function drawPlanIo(sheet,{caption,channels},preview) {
     const choice = byId("plan-signal").value;
     const list = byId("plan-live-bits");
     if (list.dataset.sheet!==sheet) {
@@ -857,6 +1030,13 @@
       const item = button.parentElement;
       item.dataset.active = String(active);
       item.dataset.fault = String(fault);
+      if (sheet==="I-01") {
+        paintPlanValue(preview,1700,key==="ai1" ? 501 : 870,174,value,active,fault);
+      } else {
+        const isOutput = sheet==="O-01";
+        paintPlanValue(preview,isOutput ? 1687 : 1740,digitalRows[key]-(isOutput ? 44 : 18),
+          62,value,active);
+      }
     }
     const description = byId("plan-live-caption");
     if (description.textContent!==caption) description.textContent = caption;
@@ -872,23 +1052,48 @@
     if (detail.textContent!==channel) detail.textContent = channel;
   }
 
-  function paintPlanTrace(output,key,width,height) {
-    const {bands,terminals} = planTraceMarks(key);
-    const px = x=>width*x/100;
-    const py = y=>height*y/100;
-    output.fillStyle = "#477fc534";
-    output.strokeStyle = "#2c5d99";
-    output.lineWidth = 3;
-    for (const [x,y,w,h] of bands) {
-      output.fillRect(px(x),py(y),px(w),py(h));
-      output.strokeRect(px(x),py(y),px(w),py(h));
+  function paintPlanPresentation(ctx,sheet,key) {
+    ctx.save();
+    ctx.fillStyle = "#bed9de25";
+    ctx.fillRect(30,36,1940,143);
+    ctx.fillStyle = "#23515f";
+    ctx.fillRect(30,36,7,143);
+    ctx.beginPath();
+    ctx.roundRect(1714,70,184,70,13);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 36px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sheet,1806,105);
+
+    if (sheet==="T-01") {
+      // Referencias visuales de la disposición funcional y de la puerta.
+      for (const [x,y,w,h,color] of [
+        [160,299,1091,193,"#276079"], // Potencia
+        [160,518,1091,209,"#18735a"], // Mando
+        [160,754,1091,203,"#544687"], // PLC
+        [160,987,1091,122,"#8a602c"], // Borneras
+        [1386,341,511,377,"#276079"]  // Puerta
+      ]) {
+        ctx.fillStyle = color+"11";
+        ctx.fillRect(x,y,w,h);
+        ctx.fillStyle = color+"af";
+        ctx.fillRect(x,y,6,h);
+      }
     }
-    for (const [x,y] of terminals) {
-      output.beginPath();
-      output.arc(px(x),py(y),width*.0105,0,Math.PI*2);
-      output.fill();
-      output.stroke();
+    if (key) {
+      const {runs,terminals} = planTraceMarks(key);
+      paintPlanRoutes(ctx,runs,"#1c6490b5","#92c3e396");
+      ctx.strokeStyle = "#1c6490";
+      ctx.lineWidth = 2.5;
+      for (const [x,y] of terminals) {
+        ctx.beginPath();
+        ctx.arc(x,y,13,0,Math.PI*2);
+        ctx.stroke();
+      }
     }
+    ctx.restore();
   }
 
   async function savePlanFlow() {
@@ -900,7 +1105,6 @@
     result.textContent = "";
     try {
       if (!await prepareCaptureAssets(result) || view!=="plano" || byId("panel-sheet-picker").value!==code) return;
-      const channel = byId("plan-signal").value;
       const detail = byId("plan-live-channel");
       const wiring = detail.hidden ? "" : detail.textContent;
       const footerHeight = wiring ? 164 : 124;
@@ -908,8 +1112,8 @@
       capture.width = overlay.width;
       capture.height = overlay.height + footerHeight;
       const output = capture.getContext("2d");
+      output.drawImage(byId("plan-overlay"),0,0);
       if (!overlay.hidden) output.drawImage(overlay,0,0);
-      if (channel) paintPlanTrace(output,channel,overlay.width,overlay.height);
       output.fillStyle = "#192f39";
       output.fillRect(0,overlay.height,capture.width,footerHeight);
       output.fillStyle = "#f2f8f8";
