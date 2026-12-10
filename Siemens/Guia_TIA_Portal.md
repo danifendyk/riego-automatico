@@ -22,6 +22,8 @@ La tabla identifica las once E/S del proyecto. Las direcciones muestran un ejemp
 | DO_PilotoParada | Bool | %Q0.2 | X4.3, H2 |
 | DO_Alarma | Bool | %Q0.3 | X4.4, H3 |
 
+En el plano I-02, DI1 a DI5 reciben contactos físicos NA. En el programa SCL, `NOT DI_ModoManual` consulta DI2 en 0 para el permiso de Automático. La [tabla de contactos de entrada](../01%20-%20Diseno%20funcional.html#contactos-entradas) muestra qué significa cada lectura 1 y 0.
+
 ## Generar y llamar al bloque
 
 1. Agregá la fuente SCL en **Fuentes externas** y elegí **Generar bloques a partir de la fuente**.

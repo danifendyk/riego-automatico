@@ -1,12 +1,12 @@
-Módulo;Canal;Dato Axioline;Variable;Tipo;Byte.bit relativo;Bornes;Función;Dirección en RiegoAXC
-A1;AI1;IN1_I;AI_HumedadRaw;INT;0.0;20/30;4–20 mA en formato IB IL;%IW0
-A1;AI2;IN2_U;AI_ConsignaRaw;INT;2.0;01/11;0–10 V en formato IB IL;%IW2
-A2;DI1;IN00;DI_ModoAuto;BOOL;0.0;00;S1 automático;%IX4.0
-A2;DI2;IN01;DI_ModoManual;BOOL;0.1;01;S1 manual;%IX4.1
-A2;DI3;IN02;DI_NivelOK;BOOL;0.2;02;KN1 nivel suficiente;%IX4.2
-A2;DI4;IN03;DI_ProteccionesOK;BOOL;0.3;03;KP1 habilitado;%IX4.3
-A2;DI5;IN04;DI_KM1Activo;BOOL;0.4;10;Auxiliar KM1;%IX4.4
-A3;DO1;OUT0;DO_MarchaAuto;BOOL;0.0;00;KA1;%QX6.0
-A3;DO2;OUT1;DO_PilotoMarcha;BOOL;0.1;01;H1;%QX6.1
-A3;DO3;OUT2;DO_PilotoParada;BOOL;0.2;02;H2;%QX6.2
-A3;DO4;OUT3;DO_Alarma;BOOL;0.3;03;H3;%QX6.3
+Módulo;Canal;Dato Axioline;Variable;Tipo;Byte.bit relativo;Bornes;Función;Dirección en RiegoAXC;Contacto físico de entrada;Entrada en 1;Entrada en 0;Consulta en el PLC
+A1;AI1;IN1_I;AI_HumedadRaw;INT;0.0;20/30;4–20 mA en formato IB IL;%IW0;Analógica;;;
+A1;AI2;IN2_U;AI_ConsignaRaw;INT;2.0;01/11;0–10 V en formato IB IL;%IW2;Analógica;;;
+A2;DI1;IN00;DI_ModoAuto;BOOL;0.0;00;S1 automático;%IX4.0;S1.A 53–54 NA;Automático seleccionado;Sin selección Automático;1 para permiso de Automático
+A2;DI2;IN01;DI_ModoManual;BOOL;0.1;01;S1 manual;%IX4.1;S1.M 63–64 NA;Manual seleccionado;Sin selección Manual;0 mediante NOT DI_ModoManual para permitir Automático
+A2;DI3;IN02;DI_NivelOK;BOOL;0.2;02;KN1 nivel suficiente;%IX4.2;KN1 33–34 NA;KN1 activo por nivel suficiente;KN1 inactivo por nivel bajo o circuito interrumpido;1 para validar el nivel con TON de 1,5 s y 0 para retirar el permiso
+A2;DI4;IN03;DI_ProteccionesOK;BOOL;0.3;03;KP1 habilitado;%IX4.3;KP1 43–44 NA;Permiso de mando disponible;Permiso de mando ausente;1 para habilitar Automático y 0 para retirar el permiso
+A2;DI5;IN04;DI_KM1Activo;BOOL;0.4;10;Auxiliar KM1;%IX4.4;KM1 13–14 NA;Auxiliar confirma KM1 accionado;Sin confirmación de KM1 accionado;1 para H1 y 0 para H2 si no hay alarma
+A3;DO1;OUT0;DO_MarchaAuto;BOOL;0.0;00;KA1;%QX6.0;;;;
+A3;DO2;OUT1;DO_PilotoMarcha;BOOL;0.1;01;H1;%QX6.1;;;;
+A3;DO3;OUT2;DO_PilotoParada;BOOL;0.2;02;H2;%QX6.2;;;;
+A3;DO4;OUT3;DO_Alarma;BOOL;0.3;03;H3;%QX6.3;;;;

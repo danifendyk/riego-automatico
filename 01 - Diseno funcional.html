@@ -174,12 +174,13 @@
             <h3>Entradas digitales <span>5 en uso</span></h3>
             <p class="summary-module">A2 · AXL F DI16/1 1H · señales de 24 Vcc</p>
             <dl class="summary-signals">
-              <div><dt><code>DI1</code></dt><dd>S1 en Automático</dd><dd><code>%IX4.0</code></dd></div>
-              <div><dt><code>DI2</code></dt><dd>S1 en Manual</dd><dd><code>%IX4.1</code></dd></div>
-              <div><dt><code>DI3</code></dt><dd>B1 / KN1 · nivel suficiente</dd><dd><code>%IX4.2</code></dd></div>
-              <div><dt><code>DI4</code></dt><dd>KP1 · permiso de protecciones</dd><dd><code>%IX4.3</code></dd></div>
-              <div><dt><code>DI5</code></dt><dd>Auxiliar de KM1 · confirma su estado</dd><dd><code>%IX4.4</code></dd></div>
+              <div><dt><code>DI1</code></dt><dd>S1 en Automático · NA</dd><dd><code>%IX4.0</code></dd></div>
+              <div><dt><code>DI2</code></dt><dd>S1 en Manual · NA</dd><dd><code>%IX4.1</code></dd></div>
+              <div><dt><code>DI3</code></dt><dd>B1 / KN1 · auxiliar NA</dd><dd><code>%IX4.2</code></dd></div>
+              <div><dt><code>DI4</code></dt><dd>KP1 · auxiliar NA</dd><dd><code>%IX4.3</code></dd></div>
+              <div><dt><code>DI5</code></dt><dd>KM1 · auxiliar NA</dd><dd><code>%IX4.4</code></dd></div>
             </dl>
+            <p class="summary-module"><a href="#contactos-entradas">Ver qué lee el PLC en 1 y en 0</a></p>
           </div>
           <div class="summary-card summary-output">
             <h3>Salidas digitales <span>4 en uso</span></h3>
@@ -643,11 +644,11 @@
           <tbody>
             <tr><th scope="row"><a href="#recorrido" data-trace="ai1">AI1</a></th><td><code>AI_HumedadRaw</code></td><td>Transmisor de humedad B2</td><td>Medición de 4–20 mA</td><td id="io-ai1" class="live-value">—</td></tr>
             <tr><th scope="row"><a href="#recorrido" data-trace="ai2">AI2</a></th><td><code>AI_ConsignaRaw</code></td><td>Potenciómetro P1</td><td>Ajuste de 0–10 V</td><td id="io-ai2" class="live-value">—</td></tr>
-            <tr><th scope="row"><a href="#recorrido" data-trace="di1">DI1</a></th><td><code>DI_ModoAuto</code></td><td>Selector de modo</td><td>1 indica posición Automático</td><td id="io-di1" class="live-value">—</td></tr>
-            <tr><th scope="row"><a href="#recorrido" data-trace="di2">DI2</a></th><td><code>DI_ModoManual</code></td><td>Selector de modo</td><td>1 indica posición Manual</td><td id="io-di2" class="live-value">—</td></tr>
-            <tr><th scope="row"><a href="#recorrido" data-trace="di3">DI3</a></th><td><code>DI_NivelOK</code></td><td>Relé KN1 de nivel mínimo B1</td><td>1 indica agua suficiente</td><td id="io-di3" class="live-value">—</td></tr>
-            <tr><th scope="row"><a href="#recorrido" data-trace="di4">DI4</a></th><td><code>DI_ProteccionesOK</code></td><td>Auxiliar de KP1</td><td>1 indica permiso disponible</td><td id="io-di4" class="live-value">—</td></tr>
-            <tr><th scope="row"><a href="#recorrido" data-trace="di5">DI5</a></th><td><code>DI_KM1Activo</code></td><td>Contacto auxiliar de KM1</td><td>1 indica señal de contacto auxiliar cerrado</td><td id="io-di5" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di1">DI1</a></th><td><code>DI_ModoAuto</code></td><td>S1.A 53–54 · NA</td><td>1 indica posición Automático</td><td id="io-di1" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di2">DI2</a></th><td><code>DI_ModoManual</code></td><td>S1.M 63–64 · NA</td><td>1 indica posición Manual</td><td id="io-di2" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di3">DI3</a></th><td><code>DI_NivelOK</code></td><td>KN1 33–34 · NA</td><td>1 indica agua suficiente</td><td id="io-di3" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di4">DI4</a></th><td><code>DI_ProteccionesOK</code></td><td>KP1 43–44 · NA</td><td>1 indica permiso disponible</td><td id="io-di4" class="live-value">—</td></tr>
+            <tr><th scope="row"><a href="#recorrido" data-trace="di5">DI5</a></th><td><code>DI_KM1Activo</code></td><td>KM1 13–14 · NA</td><td>1 indica señal de contacto auxiliar cerrado</td><td id="io-di5" class="live-value">—</td></tr>
             <tr><th scope="row"><a href="#recorrido" data-trace="do1">DO1</a></th><td><code>DO_MarchaAuto</code></td><td>Relé KA1</td><td>Orden de marcha emitida por el PLC</td><td id="io-do1" class="live-value">—</td></tr>
             <tr><th scope="row"><a href="#recorrido" data-trace="do2">DO2</a></th><td><code>DO_PilotoMarcha</code></td><td>Piloto verde H1</td><td>Sigue la entrada DI5 en cualquier modo</td><td id="io-do2" class="live-value">—</td></tr>
             <tr><th scope="row"><a href="#recorrido" data-trace="do3">DO3</a></th><td><code>DO_PilotoParada</code></td><td>Piloto blanco H2</td><td>DI5 en 0 y ausencia de alarma</td><td id="io-do3" class="live-value">—</td></tr>
@@ -656,6 +657,22 @@
           </tbody>
         </table>
       </div>
+      <h3 id="contactos-entradas">Contactos de entrada y consultas en el PLC</h3>
+      <p><strong>NA</strong> significa normalmente abierto y <strong>NC</strong>, normalmente cerrado. En el conexionado de I-02, un contacto cerrado aplica +24 V CC a la entrada y el PLC lee <strong>1</strong>. Si el circuito está abierto, lee <strong>0</strong>. AI1 y AI2 miden señales continuas de mA y V.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Contactos NA y NC y lectura de las entradas digitales">
+        <table>
+          <thead><tr><th scope="col">Canal</th><th scope="col">Contacto físico en I-02</th><th scope="col">Entrada = 1</th><th scope="col">Entrada = 0</th><th scope="col">Consulta en el PLC</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DI1</th><td>S1.A 53–54 · NA</td><td>Automático seleccionado</td><td>Sin selección Automático</td><td><strong>1</strong> para pedir permiso de Automático.</td></tr>
+            <tr><th scope="row">DI2</th><td>S1.M 63–64 · NA</td><td>Manual seleccionado</td><td>Sin selección Manual</td><td><strong>0</strong> para permitir Automático, mediante <code>NOT DI_ModoManual</code>. DI1 y DI2 en 1 indican conflicto.</td></tr>
+            <tr><th scope="row">DI3</th><td>KN1 33–34 · NA</td><td>KN1 activo por nivel suficiente</td><td>KN1 inactivo por nivel bajo o interrupción del circuito</td><td><strong>1</strong> para validar el nivel con TON de 1,5 s. <strong>0</strong> retira el permiso.</td></tr>
+            <tr><th scope="row">DI4</th><td>KP1 43–44 · NA</td><td>Permiso de mando disponible</td><td>Permiso de mando ausente</td><td><strong>1</strong> para habilitar Automático. <strong>0</strong> retira el permiso.</td></tr>
+            <tr><th scope="row">DI5</th><td>KM1 13–14 · NA</td><td>El auxiliar confirma KM1 accionado</td><td>Sin confirmación de KM1 accionado</td><td><strong>1</strong> enciende H1. <strong>0</strong> permite encender H2 cuando no hay alarma.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="rule">En Ladder, un contacto lógico directo consulta <strong>1</strong> y uno negado consulta <strong>0</strong>. Por ejemplo, el contacto físico de DI2 es <strong>NA</strong> y el permiso de Automático consulta <code>NOT DI_ModoManual</code>, que es verdadero con DI2 en <strong>0</strong>.</p>
+      <p>En C-01, los dos contactos <strong>NC</strong> de S0 llegan a KSR1 por S12 y S22. El espejo <strong>NC</strong> de KM1 21–22 verifica el rearme por S34. DI5 recibe por separado el auxiliar <strong>NA</strong> 13–14 de KM1. B1 cierra con agua suficiente y acciona KN1. La entrada DI3 lee el auxiliar <strong>NA</strong> de KN1.</p>
       <p>Los pulsadores de marcha y parada manual pertenecen al plano de mando cableado. El PLC usa DI5 para señalizar. En el simulador, desde <strong>Otros fallos de señal</strong> se puede forzar el auxiliar y comparar la orden DO1, la bobina de KM1 y la indicación de H1. La discrepancia se muestra como aviso del HTML. La salida de alarma DO4 sigue la lógica del FBD.</p>
     </section>
 

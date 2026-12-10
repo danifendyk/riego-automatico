@@ -75,15 +75,17 @@ flowchart LR
 |:---:|:---:|:---:|:---|:---|:---|
 | **AI1** | Analógica | `X2.1 - X2.2` | `AI_HumedadRaw` | Transmisor de humedad $B2$ | 4–20 mA (0–100 % suelo) |
 | **AI2** | Analógica | `X2.3 - X2.5` | `AI_ConsignaRaw` | Potenciómetro $P1$ | 0–10 V (Consigna 35–75 %) |
-| **DI1** | Digital | `X3.1` | `DI_ModoAuto` | Selector $S1$ (Contacto 53–54) | Modo Automático seleccionado |
-| **DI2** | Digital | `X3.2` | `DI_ModoManual` | Selector $S1$ (Contacto 63–64) | Modo Manual seleccionado |
-| **DI3** | Digital | `X3.3` | `DI_NivelOK` | Relé auxiliar de nivel $KN1$ | 1 = Agua suficiente en depósito |
-| **DI4** | Digital | `X3.4` | `DI_ProteccionesOK` | Relé de seguridad $KP1$ | 1 = Cadena de seguridad cerrada |
-| **DI5** | Digital | `X3.5` | `DI_KM1Activo` | Contacto auxiliar 13–14 de $KM1$ | Realimentación de estado de contactor |
+| **DI1** | Digital | `X3.1` | `DI_ModoAuto` | S1.A 53–54 · NA | 1 = Automático seleccionado |
+| **DI2** | Digital | `X3.2` | `DI_ModoManual` | S1.M 63–64 · NA | 1 = Manual seleccionado. Automático requiere DI2 en 0 |
+| **DI3** | Digital | `X3.3` | `DI_NivelOK` | KN1 33–34 · NA | 1 = Nivel suficiente. 0 = Permiso de nivel ausente |
+| **DI4** | Digital | `X3.4` | `DI_ProteccionesOK` | KP1 43–44 · NA | 1 = Permiso de mando disponible. 0 = Permiso ausente |
+| **DI5** | Digital | `X3.5` | `DI_KM1Activo` | KM1 13–14 · NA | 1 = Auxiliar cerrado. 0 = Sin confirmación de KM1 accionado |
 | **DO1** | Digital | `X4.1` | `DO_MarchaAuto` | Relé de interfase $KA1$ | Orden de marcha automática hacia bobina $KM1$ |
 | **DO2** | Digital | `X4.2` | `DO_PilotoMarcha` | Piloto verde $H1$ | Bomba en funcionamiento (copia DI5) |
 | **DO3** | Digital | `X4.3` | `DO_PilotoParada` | Piloto blanco $H2$ | Bomba en reposo sin falla |
 | **DO4** | Digital | `X4.4` | `DO_Alarma` | Piloto rojo $H3$ | Falla activa o memorizada |
+
+Con el conexionado de I-02, un contacto cerrado aplica +24 V CC y el PLC lee 1. El contacto lógico directo consulta 1 y el negado consulta 0. S0 y el espejo de KM1 21–22 son NC y pertenecen a C-01. [Ver la tabla de consultas 1 y 0](01%20-%20Diseno%20funcional.html#contactos-entradas).
 
 ---
 

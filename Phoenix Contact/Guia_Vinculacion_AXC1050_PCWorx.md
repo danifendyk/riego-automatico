@@ -41,6 +41,8 @@ Las direcciones se leyeron en **Equipo físico → STD_RES → Global_Variables*
 | `DO_PilotoParada` | BOOL | A3 / OUT2 | 0.2 | 02 | `%QX6.2` |
 | `DO_Alarma` | BOOL | A3 / OUT3 | 0.3 | 03 | `%QX6.3` |
 
+Los cinco contactos que alimentan A2 en I-02 son NA. Para el permiso de Automático se consulta DI1 en 1 y DI2 en 0 mediante `NOT DI_ModoManual`. El [mapa de proceso con los contactos y consultas](Estacion%20AXC%201050/Mapa%20de%20proceso%20Axioline.csv) detalla la lectura de cada entrada.
+
 `Cmd_ResetAlarma` es una global interna BOOL, inicializada en FALSE y sin dirección de E/S. Se reconoce un flanco ascendente con S1 en 0, las señales válidas, los permisos recuperados y DI5 en 0. En un ensayo controlado, probá un pulso momentáneo y devolvé el mando interno a FALSE. S4 es parte del rearme cableado.
 
 ## Comprobaciones de banco
