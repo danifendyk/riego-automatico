@@ -143,6 +143,27 @@
   </style>
   <link rel="stylesheet" href="Imagenes/tablero.css">
   <link rel="stylesheet" href="Imagenes/proyecto.css">
+
+  <style>
+    .laminas-tecnicas { --ficha-ink:#183a47; --ficha-line:#c8dade; --ficha-tint:#edf5f5; }
+    .lamina-intro,.lamina-cabecera { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem 1.5rem; }
+    .lamina-intro > div { flex:1 1 24rem; }
+    .lamina-intro h2,.lamina-cabecera h3 { margin:0; }
+    .lamina-nav { display:flex; flex-wrap:wrap; gap:.4rem; margin:.9rem 0 1.4rem; padding:.65rem 0; border-block:1px solid var(--ficha-line); }
+    .lamina-nav a,.lamina-download { font-weight:650; text-decoration:none; padding:.44rem .75rem; border-radius:.35rem; background:var(--ficha-tint); }
+    .lamina-intro > .lamina-download { background:#164e53; color:white; }
+    .lamina-group,.lamina-grupo { margin:1.55rem 0 0; }
+    .lamina-cabecera { margin-bottom:.6rem; }
+    .lamina-cuadricula { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap:.7rem; }
+    .lamina-ficha { display:block; color:var(--ficha-ink); background:#fff; border:1px solid var(--ficha-line); border-radius:.45rem; overflow:hidden; text-decoration:none; }
+    .lamina-ficha:hover { border-color:#357c79; box-shadow:0 2px 10px #164e531f; }
+    .lamina-ficha img { display:block; width:100%; height:auto; aspect-ratio:420/297; object-fit:contain; background:#fff; }
+    .lamina-ficha-pie { display:flex; align-items:center; gap:.6rem; padding:.55rem .65rem; border-top:1px solid var(--ficha-line); background:#f6fafb; font-size:.86rem; }
+    .lamina-ficha-pie strong { color:#205d63; font-family:Consolas,monospace; white-space:nowrap; }
+    .lamina-documentos { display:flex; flex-wrap:wrap; gap:.56rem; margin:.55rem 0 .7rem; }
+    @media print { .lamina-ficha { break-inside:avoid; } }
+  </style>
+
 </head>
 <body>
   <header class="masthead" id="indice-proyecto">
@@ -158,6 +179,7 @@
           <li><a href="#plc">PLC</a></li>
           <li><a href="#cableado">Montaje</a></li>
           <li><a href="#planos">Planos</a></li>
+          <li><a href="#laminas-a3">Láminas A3</a></li>
           <li><a href="#ensayos">Pruebas</a></li>
           <li><a href="#capturas">Capturas</a></li>
           <li><a href="#archivos">Archivos</a></li>
@@ -178,8 +200,9 @@
             <div><dt>Alimentación del tablero</dt><dd>Potencia trifásica de 380 Vca y mando de 24 Vcc</dd></div>
           </dl>
           <div class="project-cover-actions">
+            <a href="00%20-%20Exposici%C3%B3n.html" target="_blank" rel="noopener" title="Abrir las 19 láminas en otra pestaña">Abrir presentación</a>
             <a href="#simulador">Abrir simulador</a>
-            <a href="#planos">Consultar planos</a>
+            <a href="#laminas-a3">Láminas A3 y documentación</a>
           </div>
         </div>
         <div class="project-cover-image">
@@ -1153,6 +1176,7 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
         <figure><a href="Imagenes/O-01.webp"><img src="Imagenes/O-01.webp" alt="Esquema de salidas digitales O-01" width="2000" height="1414" loading="lazy"></a><figcaption>O-01 · Salidas digitales <button type="button" data-open-plan="O-01">Ver en tablero</button></figcaption></figure>
         <figure><a href="Imagenes/T-01.webp"><img src="Imagenes/T-01.webp" alt="Plano de disposición interior y puerta T-01" width="2000" height="1414" loading="lazy"></a><figcaption>T-01 · Disposición <button type="button" data-open-plan="T-01">Ver en tablero</button></figcaption></figure>
       </div>
+      <p><a href="#laminas-a3">Ver los planos vectoriales y diagramas de bloques</a></p>
       <h3>Archivos DWG</h3>
       <ul>
         <li><a href="AutoCAD%20Electrical/P-01.dwg">P-01 · Potencia</a>. Alimentación y protección del motor de la bomba, contactor KM1 y conexión del motor.</li>
@@ -1166,6 +1190,36 @@ MarchaAuto = PermisoAuto Y NO PideFin Y (PideInicio O MarchaAuto anterior)</code
       <p>La base documental es el informe técnico de la cámara frigorífica de 2026. Las condiciones de la cámara se adaptaron al riego con una bomba y un depósito.</p>
     </section>
 
+
+    <section class="laminas-tecnicas" id="laminas-a3" aria-labelledby="titulo-laminas">
+      <div class="lamina-intro">
+        <div><h2 id="titulo-laminas">Láminas A3 y documentación técnica</h2>
+        <p>La documentación reúne los planos de AutoCAD Electrical, los esquemas de práctica de CADe_SIMU y las redes FBD de Phoenix Contact.</p></div>
+        <a class="lamina-download" href="Documentacion%20A3/Expediente%20t%C3%A9cnico%20completo.pdf" target="_blank" rel="noopener">Abrir expediente completo</a>
+      </div>
+      <nav class="lamina-nav" aria-label="Secciones de documentación técnica">
+        <a href="#laminas-autocad">AutoCAD</a><a href="#laminas-cade">CADe_SIMU</a><a href="#laminas-fbd">Phoenix Contact</a><a href="#laminas-memoria">Memoria y ensayos</a>
+      </nav>
+      <div class="lamina-grupo" id="laminas-autocad">
+        <div class="lamina-cabecera"><h3>AutoCAD Electrical</h3><a class="lamina-download" href="AutoCAD%20Electrical/Planos%20de%20riego.pdf" target="_blank" rel="noopener">Juego original de planos</a></div>
+        <div class="lamina-cuadricula"><a class="lamina-ficha" href="Documentacion%20A3/00-PORTADA%20%C3%8Dndice.pdf" target="_blank" rel="noopener" aria-label="Abrir Carátula e índice en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/00-PORTADA.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>00-PORTADA</strong><span>Carátula e índice</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/P-01%20Potencia.pdf" target="_blank" rel="noopener" aria-label="Abrir Potencia y alimentación en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/P-01.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>P-01</strong><span>Potencia y alimentación</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/C-01%20Mando%20y%20rearme.pdf" target="_blank" rel="noopener" aria-label="Abrir Mando y rearme en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/C-01.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>C-01</strong><span>Mando y rearme</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/I-01%20Entradas%20anal%C3%B3gicas.pdf" target="_blank" rel="noopener" aria-label="Abrir Entradas analógicas en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/I-01.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>I-01</strong><span>Entradas analógicas</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/I-02%20Entradas%20digitales.pdf" target="_blank" rel="noopener" aria-label="Abrir Entradas digitales en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/I-02.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>I-02</strong><span>Entradas digitales</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/O-01%20Salidas%20digitales.pdf" target="_blank" rel="noopener" aria-label="Abrir Salidas digitales en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/O-01.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>O-01</strong><span>Salidas digitales</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/T-01%20Tablero.pdf" target="_blank" rel="noopener" aria-label="Abrir Disposición del tablero en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/T-01.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>T-01</strong><span>Disposición del tablero</span></span></a></div>
+      </div>
+      <div class="lamina-grupo" id="laminas-cade">
+        <div class="lamina-cabecera"><h3>CADe_SIMU</h3><a class="lamina-download" href="Documentacion%20A3/CADe_SIMU%20-%20Planos%20y%20ensayos.pdf" target="_blank" rel="noopener">Planos y evidencias de simulación</a></div>
+        <p>Los esquemas Manual y Automático se imprimieron desde los archivos CAD en formato vectorial. El mando de práctica usa 24 V CA. El esquema de rearme KSR1 y EDM está en C-01.</p>
+        <div class="lamina-cuadricula"><a class="lamina-ficha" href="Documentacion%20A3/CADe_SIMU%20-%20Manual%20A3.pdf" target="_blank" rel="noopener" aria-label="Abrir Esquema Manual en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/cade-manual.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>CADe_SIMU</strong><span>Esquema Manual</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/CADe_SIMU%20-%20Autom%C3%A1tico%20A3.pdf" target="_blank" rel="noopener" aria-label="Abrir Esquema Automático en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/cade-auto.webp" width="1167" height="825" alt=""><span class="lamina-ficha-pie"><strong>CADe_SIMU</strong><span>Esquema Automático</span></span></a></div>
+      </div>
+      <div class="lamina-grupo" id="laminas-fbd">
+        <div class="lamina-cabecera"><h3>Phoenix Contact · Diagramas FBD</h3><a class="lamina-download" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf" target="_blank" rel="noopener">Ocho redes de Main en PDF</a></div>
+        <p>Las ocho láminas reproducen los bloques, las variables y las conexiones del programa Main a partir de su exportación PLCopen. La variante Riego V2 está documentada en texto estructurado en la guía de programas.</p>
+        <div class="lamina-cuadricula"><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf" target="_blank" rel="noopener" aria-label="Abrir Validación de señales analógicas en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-01.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-01</strong><span>Validación de señales analógicas</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=2" target="_blank" rel="noopener" aria-label="Abrir Escalado de humedad, consigna y umbral en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-02.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-02</strong><span>Escalado de humedad, consigna y umbral</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=3" target="_blank" rel="noopener" aria-label="Abrir Nivel mínimo y conflicto de selector en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-03.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-03</strong><span>Nivel mínimo y conflicto de selector</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=4" target="_blank" rel="noopener" aria-label="Abrir Comparación de humedad con los umbrales en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-04.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-04</strong><span>Comparación de humedad con los umbrales</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=5" target="_blank" rel="noopener" aria-label="Abrir Permiso de marcha automática en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-05.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-05</strong><span>Permiso de marcha automática</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=6" target="_blank" rel="noopener" aria-label="Abrir Memoria de marcha automática en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-06.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-06</strong><span>Memoria de marcha automática</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=7" target="_blank" rel="noopener" aria-label="Abrir Detección de alarma en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-07.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-07</strong><span>Detección de alarma</span></span></a><a class="lamina-ficha" href="Documentacion%20A3/Phoenix%20Contact%20-%20FBD%20Main.pdf#page=8" target="_blank" rel="noopener" aria-label="Abrir Orden de marcha y pilotos en PDF"><img loading="lazy" src="Documentacion%20A3/Vistas/FBD-08.webp" width="1167" height="826" alt=""><span class="lamina-ficha-pie"><strong>FBD-08</strong><span>Orden de marcha y pilotos</span></span></a></div>
+      </div>
+      <div class="lamina-grupo" id="laminas-memoria">
+        <h3>Memoria y archivos de consulta</h3>
+        <div class="lamina-documentos"><a class="lamina-download" href="Documentacion%20A3/Dise%C3%B1o%20funcional.pdf" target="_blank" rel="noopener">Diseño funcional</a><a class="lamina-download" href="Documentacion%20A3/Seguridad%20y%20protocolo%20SAT.pdf" target="_blank" rel="noopener">Seguridad y protocolo SAT</a><a class="lamina-download" href="Documentacion%20A3/Programas%20PLC%20y%20tabla%20de%20entradas.pdf" target="_blank" rel="noopener">Programas PLC y tabla NA/NC</a><a class="lamina-download" href="Documentacion%20A3/Ensayos%20y%20evidencias.pdf" target="_blank" rel="noopener">Ensayos y evidencias</a></div>
+        <p>La <a href="#contactos-entradas">tabla de entradas</a> indica el tipo de contacto físico y la lectura de cada DI. El SAT incluye los campos para registrar la comprobación del montaje.</p>
+      </div>
+    </section>
     <section id="ensayos">
       <h2>Ensayos del riego</h2>
       <div class="rule" id="normativa-y-pruebas">

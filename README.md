@@ -1,6 +1,12 @@
 # Riego Automático por Humedad del Suelo
 ### Sistema Integral de Control, Automatización y Seguridad de Gabinete Industrial
 
+## Presentación interactiva
+
+[Abrir presentación](https://danifendyk.github.io/riego-automatico/00%20-%20Exposici%C3%B3n.html) · [Guion para exponer](Guion%20para%20exponer.pdf) · [Descargar proyecto completo](https://danifendyk.github.io/riego-automatico/Riego-automatico-completo.zip)
+
+Usá las flechas para cambiar de lámina y Espacio para recorrer los ejemplos. En **Guion** podés abrir la ventana del orador. Para presentar sin conexión, descomprimí el proyecto completo y abrí **00 - Exposición.html**.
+
 ## Abrir el proyecto
 
 Descomprimí el ZIP completo. Abrí [01 - Diseno funcional.html](01%20-%20Diseno%20funcional.html) en Chrome o Edge desde la carpeta extraída. Conservá la estructura de carpetas para que se carguen el simulador, los planos y las capturas. El recorrido funciona sin Internet y se abre directamente en el navegador.

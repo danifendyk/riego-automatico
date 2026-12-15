@@ -1,0 +1,34 @@
+RIEGO AUTOMÁTICO POR HUMEDAD DEL SUELO
+
+Descomprimí la carpeta completa y abrí «00 - Exposición.html» en Chrome o Edge.
+La exposición tiene 19 láminas. Conservá todas las subcarpetas para usar la
+presentación y el simulador sin conexión. Solo los enlaces externos a fabricantes
+necesitan Internet.
+
+Cómo avanzar
+Usá las flechas izquierda y derecha para cambiar de lámina.
+Cuando aparezca «Espacio» en la parte superior, pulsá la barra espaciadora para
+avanzar dentro del ejemplo. También podés hacer clic o tocar esa indicación.
+I abre el índice. H abre Herramientas. F activa la pantalla completa.
+G abre el guion con las dos voces y una frase que conecta con el tema siguiente.
+
+Las demostraciones
+En los pasos 4, 7, 9, 10, 11, 16, 17 y 18 hay ejemplos que podés recorrer con Espacio.
+Las cuatro filas del paso 4 utilizan los mandos del simulador. Las demás secuencias
+de las láminas son explicaciones que podés contrastar con las herramientas de abajo.
+Para hacer una práctica en vivo, usá el botón inferior de la lámina y avanzá
+con «Siguiente paso». «Volver al paso» cierra la práctica y recupera la lámina.
+
+Cómo usar el guion
+Con dos pantallas, elegí Guion y después «Abrir ventana del orador» antes de proyectar.
+Pasá esa ventana a tu pantalla y compartí solo la presentación. Si el navegador
+bloquea la ventana, permití su apertura o usá «Guion para exponer.pdf» en el celular.
+
+El guion incluye resultados de los ensayos en la página 11, componentes en la 12,
+la deducción de la orden en la 13 y preguntas para ensayar en la 14.
+Desde Herramientas podés consultar el registro de pruebas, las capturas y el expediente.
+
+Página original
+«01 - Diseno funcional.html» abre el proyecto sin la exposición.
+Para exportar capturas, el navegador puede pedir que elijas la carpeta Imagenes.
+Los archivos nativos de ingeniería requieren sus programas correspondientes.
